@@ -54,7 +54,7 @@ function showMatch(){
      +sec('muh',L('Wedding dates','विवाह मुहूर्त'),`<div class="row"><button type="button" id="findmuh">${L('Find dates in the next 18 months','अगले 18 महीनों में तारीख खोजें')}</button></div>`
        +(muh?(muh.length?tbl([L('Date','तारीख'),L('Nakshatra, Tithi','नक्षत्र, तिथि')],muh.map(x=>[x.date.toLocaleDateString(L('en-GB','hi-IN'),{weekday:'short',day:'numeric',month:'short',year:'numeric'})+` · ${x.date.getHours()}:00`,`${T(x.nak)}, ${T(x.paksha)} ${T(x.tithi)}`])):`<p>${L('No dates passed every rule.','कोई तारीख सभी नियमों पर खरी नहीं उतरी।')}</p>`):'')
        +`<p class="sub">${L('A shortlist, showing one hour that passes, in your time. A pandit must confirm each date and set the wedding Lagna time.','यह प्रारंभिक सूची है; समय आपके टाइम ज़ोन में है। पंडित से तारीख और विवाह लग्न पक्का कराएँ।')}</p>`)
-     +`<p class="sub">${L('Listen, beta: numbers only show the way. Love and respect make a marriage, and no score can measure them. Traditions count differently too.','सुनिए बेटा: अंक बस रास्ता दिखाते हैं। रिश्ता प्यार और आदर से चलता है, उसे कोई अंक नहीं नाप सकता। हर परंपरा की गिनती भी अलग है।')}</p>`;
+     +`<p class="sub">${L('The score is only a guide. Love and respect matter most in a marriage. Different traditions also count differently.','अंक सिर्फ़ मार्गदर्शन हैं। शादी में प्यार और सम्मान सबसे ज़रूरी है। हर परंपरा की गिनती भी अलग होती है।')}</p>`;
   }
   box.innerHTML=h;
   for(const d of box.querySelectorAll('details')) d.open=open.includes(d.dataset.s);

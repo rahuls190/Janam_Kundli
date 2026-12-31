@@ -37,23 +37,23 @@ function lifeEvents(){
     {n:['Home and property','घर और संपत्ति'],houses:[4,11],karaka:['Mars','Moon'],from:24,to:65},
     {n:['Family and parents','परिवार और माता-पिता'],houses:[2,4,9],karaka:['Moon','Sun'],from:0,to:70},
     {n:['Health and energy','स्वास्थ्य और ऊर्जा'],houses:[1,11],karaka:['Sun','Jupiter'],from:0,to:90,
-      note:['Good days to build your strength. But a chart cannot see illness, beta: for any trouble go to a doctor, and keep your checkups.','सेहत बनाने के अच्छे दिन हैं। पर कुंडली बीमारी नहीं देख सकती, बेटा: कोई तकलीफ़ हो तो डॉक्टर के पास जाइए और जाँच कराते रहिए।']},
+      note:['Good times to build fitness. A chart cannot tell you about illness: see a doctor for any problem and get regular checkups.','सेहत बनाने का अच्छा समय है। कुंडली से बीमारी का पता नहीं चलता: तकलीफ़ हो तो डॉक्टर को दिखाएँ और जाँच कराते रहें।']},
     {n:['Later life (60+)','वृद्धावस्था (60+)'],houses:[9,12,11],karaka:['Jupiter','Saturn'],from:60,to:90,
-      note:['Days of peace, travel and devotion. How long one lives, no baba should tell you.','शांति, यात्रा और भक्ति के दिन। उम्र कितनी है, ये कोई बाबा नहीं बता सकता।']}
+      note:['Good times for peace, travel and faith. Lifespan is not predicted.','शांति, यात्रा और भक्ति का अच्छा समय। आयु नहीं बताई जाती।']}
   ];
   const DO={
-    Education:['Open your books, beta. A good time to study, sit exams or learn a skill.','किताब खोलिए, बेटा। पढ़ाई, परीक्षा या नया हुनर सीखने का अच्छा समय।'],
-    'Job and career':['Knock on the door now. Look for work, ask for promotion or start something new.','अब दरवाज़ा खटखटाइए। नौकरी, तरक्की या नए काम के लिए अच्छा समय।'],
-    Marriage:['A sweet time for marriage talks, or for sitting longer with your partner.','विवाह की बात या जीवनसाथी के साथ समय बिताने का मीठा समय।'],
-    Children:['Little feet and family plans: a happy time.','संतान और परिवार की योजनाओं का खुशी वाला समय।'],
-    'Home and property':['Thinking of a house, land or vehicle? Good time, but count your money first.','घर, ज़मीन या गाड़ी का मन है? समय अच्छा है, पर पहले पैसे गिन लीजिए।'],
-    'Family and parents':['Sit with your elders. Peace at home comes easily now.','बड़ों के पास बैठिए। घर में मेल-जोल सहज रहेगा।'],
-    'Health and energy':['Get up early and start moving. Good habits stick now.','सुबह उठिए और चलना शुरू कीजिए। अच्छी आदतें अभी टिकती हैं।'],
-    'Later life (60+)':['A time for prayer, pilgrimage and grandchildren.','भजन, तीर्थ और नाती-पोतों का समय।']};
+    Education:['A good time to study, take exams or learn a skill.','पढ़ाई, परीक्षा या नया हुनर सीखने का अच्छा समय।'],
+    'Job and career':['A good time to look for work, ask for promotion or start something new.','नौकरी, तरक्की या नया काम शुरू करने का अच्छा समय।'],
+    Marriage:['A good time for marriage talks, or to spend time with your partner.','विवाह की बात करने या जीवनसाथी के साथ समय बिताने का अच्छा समय।'],
+    Children:['A good time for family planning.','संतान और परिवार की योजना के लिए अच्छा समय।'],
+    'Home and property':['A good time to think about a house, land or vehicle. Check your money first.','घर, ज़मीन या गाड़ी के बारे में सोचने का अच्छा समय। पहले बजट देखें।'],
+    'Family and parents':['Spend time with your elders. Home stays peaceful.','बड़ों के साथ समय बिताएँ। घर में शांति रहेगी।'],
+    'Health and energy':['A good time to start exercise and healthy habits.','कसरत और अच्छी आदतें शुरू करने का अच्छा समय।'],
+    'Later life (60+)':['A good time for prayer, travel and grandchildren.','भजन, तीर्थ और नाती-पोतों के साथ का अच्छा समय।']};
   const rate=x=>x.j&&x.s?['★★★',L('Very good','बहुत अच्छा')]:x.j||x.s?['★★',L('Good','अच्छा')]:['★',L('Fair','ठीक-ठाक')];
   const when=x=>x.start<=now&&now<x.end?L(`Now, until ${month(x.end)}`,`अभी से ${month(x.end)} तक`):`${month(x.start)} – ${month(x.end)}`;
   const ages=x=>{const a=age(x.start),b=age(x.end),r=a===b?a:a+'–'+b;return L(`at age ${r}`,`आयु ${r} में`);};
-  $('life').innerHTML=`<p>${L('Come, beta, let us see which days favour you. Tap a topic. More stars, better time.','आइए बेटा, देखें कौन-सा समय आपके साथ है। विषय दबाइए। जितने ज़्यादा तारे, उतना अच्छा समय।')}</p>`+EV.map((ev,i)=>{
+  $('life').innerHTML=`<p>${L('See which times are good for you. Tap a topic. More stars means a better time.','देखें कौन-सा समय आपके लिए अच्छा है। विषय दबाएँ। ज़्यादा तारे यानी बेहतर समय।')}</p>`+EV.map((ev,i)=>{
     const r=best(ev), top=[...r.items].sort((a,b)=>b.score-a.score)[0];
     const line=!top?L('No special time stands out','कोई ख़ास समय नहीं'):`${r.past?L('Best time was','सबसे अच्छा समय था'):L('Best time','सबसे अच्छा समय')}: ${when(top)} (${ages(top)})`;
     const rows=r.items.map(x=>{const [stars,word]=rate(x);
@@ -63,5 +63,5 @@ function lifeEvents(){
     return `<details style="margin:0 0 12px"><summary><b>${L(ev.n[0],ev.n[1])}</b><br>${line}</summary>
       ${rows?`${r.past?'':`<p>${L(...DO[ev.n[0]])}</p>`}<table>${rows}</table><details><summary class="sub">${L('Why? (astrology details)','क्यों? (ज्योतिष विवरण)')}</summary><p class="sub">${why}</p></details>`:''}
       ${ev.note?`<p class="sub">${L(ev.note[0],ev.note[1])}</p>`:''}</details>`;}).join('')
-    +`<p class="sub">${L('These are hopeful times, not a promise. Never put off a doctor or a big decision waiting for them, beta.','ये उम्मीद के समय हैं, वादा नहीं। इनकी राह देखकर डॉक्टर या ज़रूरी फ़ैसला कभी मत टालिए, बेटा।')}</p>`;
+    +`<p class="sub">${L('These are likely good times, not a promise. Do not delay a doctor visit or a big decision because of them.','ये अच्छे समय हो सकते हैं, वादा नहीं। इनके इंतज़ार में डॉक्टर या ज़रूरी फ़ैसला न टालें।')}</p>`;
 }

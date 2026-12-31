@@ -14,10 +14,10 @@ function askView(){
   let ans='';
   if(asked!==null){
     const id=QS[asked][2], b=summaryBlocks();
-    if(id==='money') ans=areas(facts2())[1][1]+'<br>'+L('Save a little every month, beta. Before a big money step, ask a qualified adviser.','हर महीने थोड़ा बचाइए, बेटा। बड़े पैसे के फ़ैसले से पहले किसी योग्य सलाहकार से पूछिए।');
+    if(id==='money') ans=areas(facts2())[1][1]+'<br>'+L('Save a little every month. Ask a qualified adviser before a big money decision.','हर महीने थोड़ा बचाएँ। पैसे के बड़े फ़ैसले से पहले योग्य सलाहकार से पूछें।');
     else if(id==='now') ans=b[1][1].join('<br>');
     else ans=lifeLines[id].split(' – ').slice(1).join(' – ');
-    ans=`<p><b>${tr2(QS[asked][1])}</b><br>${ans}</p><p class="sub">${L('This is the word of tradition, not a certainty.','ये परंपरा की बात है, पक्की भविष्यवाणी नहीं।')}</p>`;
+    ans=`<p><b>${tr2(QS[asked][1])}</b><br>${ans}</p><p class="sub">${L('This is based on tradition and is not certain.','यह परंपरा पर आधारित है, पक्की भविष्यवाणी नहीं।')}</p>`;
   }
   $('ask').innerHTML=QS.map((q,i)=>`<div class="row" style="margin:0 0 8px"><button type="button" data-q="${i}" aria-pressed="${asked===i}" style="flex:1;text-align:left">${tr2(q[1])}</button></div>${asked===i?ans:''}`).join('');
   for(const b of $('ask').querySelectorAll('[data-q]')) b.onclick=()=>{asked=+b.dataset.q;askView();};
@@ -49,7 +49,7 @@ const palmError=code=>({
   rate_limited:['Too many requests or your usage limit is reached. Try again later.','अभी बहुत अनुरोध हैं या आपकी सीमा पूरी हो गई है। थोड़ी देर बाद कोशिश करें।'],
   image_rejected:['This picture could not be used. Try another photo.','यह तस्वीर उपयोग नहीं हो सकी। दूसरी फोटो लें।'],
   off:['Reading a photo is not available here. Open this page inside Claude and sign in.','यहाँ फोटो से फल उपलब्ध नहीं है। यह पेज Claude में साइन इन करके खोलें।']
-}[code]||['The reading did not finish. Tap “Ask Baba ji” to try again.','फल पूरा नहीं हुआ। दोबारा कोशिश के लिए “बाबा जी से पूछें” दबाएँ।']);
+}[code]||['The reading did not finish. Tap “Read my palm” to try again.','फल पूरा नहीं हुआ। दोबारा कोशिश के लिए “मेरा हाथ पढ़ें” दबाएँ।']);
 // the lines Claude traces on the photo; number and colour tie each one to its heading
 const LINES={heart:['#e5202e','Heart line','हृदय रेखा'],head:['#1565e8','Head line','मस्तक रेखा'],life:['#0c9b45','Life line','जीवन रेखा'],
   fate:['#8e2fd0','Fate line','भाग्य रेखा'],sun:['#c96a00','Sun line','सूर्य रेखा'],marriage:['#d6248f','Marriage line','विवाह रेखा']};
@@ -137,8 +137,8 @@ MARRIAGE (Vivah Rekha), short lines at the edge below little finger: clear and s
 MOUNTS: Guru below index, Shani below middle, Surya below ring, Budh below little, Shukra at thumb base, Chandra opposite it, Mangal between. A full, firm-looking mount, or one with a single clear upright line, is strong; many crossing lines = that quality scattered. Name the strongest mount and type only if the photo shows it.
 MARKS: star or triangle = achievement, square = protection, cross or island = a challenge, upward branch = favourable.
 HAND CHOICE: the writing hand shows what a person has made of themselves; the other shows inborn leanings.`;
-const palmPrompt=()=>`You are Baba ji, an old, kind Indian palm reader (Hast Rekha). The person sits in front of you and has put their hand in yours. The photo shows that hand. Give a full traditional reading of what you can actually see in it.
-Speak the way a real baba talks, not like a report: talk straight to the person, call them "beta" now and then, open with a short warm greeting and end with a short blessing. Use short spoken sentences, everyday words and a homely comparison now and then (a river, a diya, a mango tree). Say "look here, beta" when you point to a line. Vary how each section begins. No formal phrases such as "this indicates", "it is said that", "overall" or "in conclusion", no long dashes, and nothing about photos, images or being an AI. In Hindi use natural spoken Hindi with आप, and do not assume the person is a man or a woman. Stay honest and gentle: no frightening talk, no promises, no selling of stones, puja or remedies.
+const palmPrompt=()=>`You are a plain-spoken Indian palm reader (Hast Rekha). The photo shows one hand. Give a full traditional reading of what you can actually see in it.
+Write in simple everyday language, the way a person would explain it to someone sitting with them. No pet names such as "beta", no blessings, no poetic comparisons. In Hindi use simple spoken Hindi with आप. Stay honest and gentle: no frightening talk, no promises, no selling of stones, puja or remedies.
 Write in ${hi()?'simple Hindi (Devanagari)':'simple English'}.
 Use these sections, each starting with "## " and a short title: hand shape and fingers; heart line; head line; life line; fate line; sun line and other lines; mounts and thumb; love and marriage; work and money; strengths and things to take care of; summary.
 Put a tag right after "## " on these five headings, always in English: [heart], [head], [life], [fate], [sun], and [marriage] on love and marriage. Example: "## [heart] Heart line".
@@ -193,8 +193,8 @@ function palmView(){
     <div class="row" style="margin-top:8px">${pick('palmcam',L('Take photo','फोटो लें'),true)}${pick('palmfile',L('Upload photo','फोटो अपलोड करें'))}</div>
     <p class="sub">${L('The photo is sent to Claude to be read, using your Claude account. This app does not save it.','फोटो पढ़ने के लिए आपके Claude खाते से Claude को भेजी जाती है। यह ऐप उसे सहेजता नहीं है।')}</p>
     <div id="palmpic"></div>
-    ${palm.canvas?`<div class="row"><button type="button" id="turnl"${palm.busy?' disabled':''}>↺ ${L('Turn left','बाएँ घुमाएँ')}</button><button type="button" id="turnr"${palm.busy?' disabled':''}>↻ ${L('Turn right','दाएँ घुमाएँ')}</button>${palm.busy?`<button type="button" id="palmstop">${L('Stop','रोकें')}</button>`:`<button type="button" class="main" id="palmgo">${L('Ask Baba ji','बाबा जी से पूछें')}</button>`}</div>`:''}
-    <p role="status">${palm.busy==='turn'?L('Turning the photo upright…','फोटो सीधी की जा रही है…'):palm.busy&&!palm.text?L('Baba ji is looking at your hand. This can take a minute…','बाबा जी आपका हाथ देख रहे हैं। एक मिनट लग सकता है…'):''}</p>
+    ${palm.canvas?`<div class="row"><button type="button" id="turnl"${palm.busy?' disabled':''}>↺ ${L('Turn left','बाएँ घुमाएँ')}</button><button type="button" id="turnr"${palm.busy?' disabled':''}>↻ ${L('Turn right','दाएँ घुमाएँ')}</button>${palm.busy?`<button type="button" id="palmstop">${L('Stop','रोकें')}</button>`:`<button type="button" class="main" id="palmgo">${L('Read my palm','मेरा हाथ पढ़ें')}</button>`}</div>`:''}
+    <p role="status">${palm.busy==='turn'?L('Turning the photo upright…','फोटो सीधी की जा रही है…'):palm.busy&&!palm.text?L('Reading your palm. This can take a minute…','आपका हाथ पढ़ा जा रहा है। एक मिनट लग सकता है…'):''}</p>
     ${err?`<p><b>${err}</b></p>`:''}
     <div id="palmout">${readingHtml(palm.text)}</div>
     <p class="sub">${L('Readings follow Cheiro, Benham and Indian hast rekha. Palmistry is a tradition for reflection, not proof. It cannot show illness or lifespan.','फल शीरो, बेनहम और भारतीय हस्तरेखा परंपरा पर आधारित है। हस्तरेखा परंपरा है, प्रमाण नहीं। इससे बीमारी या आयु का पता नहीं चलता।')}</p>`;
