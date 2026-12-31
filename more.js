@@ -33,30 +33,38 @@ const TAROT=[['The Fool','A new start. Go ahead, but carefully.','नई शु�
 function facts2(){
   const P=Object.fromEntries(K.bodies.map(b=>[b.key,b])), now=Date.now();
   const lord=Kundli.SIGN_LORD[K.lagna], m=K.dasha.list.find(x=>now<x.end)||K.dasha.list[0];
+  const a=(m.antar||m.sub||[]).find(x=>now<x.end)||m;
   const sh=(Math.floor(Kundli.positions(now).Saturn/30)-K.moonSign+12)%12+1;
   const local=new Date(K.utc+K.off*60000), sum=s=>{let n=[...String(s)].reduce((a,c)=>a+(+c||0),0);while(n>9)n=[...String(n)].reduce((a,c)=>a+ +c,0);return n;};
   const CHAL={a:1,i:1,j:1,q:1,y:1,b:2,k:2,r:2,c:3,g:3,l:3,s:3,d:4,m:4,t:4,e:5,h:5,n:5,x:5,u:6,v:6,w:6,o:7,z:7,f:8,p:8};
   const total=[...(info.name||'').toLowerCase()].reduce((a,c)=>a+(CHAL[c]||0),0);
-  return {P,lord,m,sh,birthNo:sum(local.getUTCDate()),destNo:sum(local.toISOString().slice(0,10)),nameNo:total?sum(total):0};
+  return {P,lord,m,a,sh,birthNo:sum(local.getUTCDate()),destNo:sum(local.toISOString().slice(0,10)),nameNo:total?sum(total):0};
 }
+// by Moon sign, by nakshatra, by house of the area's lord, and [good, average, care] for each area
+const MOONT=[['You react fast and like to decide for yourself.','आप जल्दी प्रतिक्रिया देते हैं और खुद फ़ैसला लेना पसंद करते हैं।'],['You feel best when life is steady and secure.','जीवन स्थिर और सुरक्षित हो तो आपका मन खुश रहता है।'],['Your mind stays busy and needs variety.','आपका मन व्यस्त रहता है और बदलाव चाहता है।'],['You feel things deeply and care for others.','आप भावनाओं को गहराई से महसूस करते हैं और दूसरों की परवाह करते हैं।'],['You like to be respected and appreciated.','आपको सम्मान और सराहना अच्छी लगती है।'],['You think things through and like order.','आप हर बात सोच-समझकर करते हैं और व्यवस्था पसंद करते हैं।'],['You want harmony and dislike fights.','आपको मेल-जोल पसंद है और झगड़े अच्छे नहीं लगते।'],['Your feelings are strong but you keep them private.','आपकी भावनाएँ गहरी हैं, पर आप उन्हें मन में रखते हैं।'],['You are hopeful and like freedom.','आप आशावादी हैं और आज़ादी पसंद करते हैं।'],['You stay practical even when things are hard.','मुश्किल में भी आप व्यावहारिक रहते हैं।'],['You think freely and care about people in general.','आप खुलकर सोचते हैं और सबका भला चाहते हैं।'],['You are sensitive and have a rich imagination.','आप संवेदनशील हैं और कल्पना अच्छी है।']];
+const NAKT=[['quick to start and to help','काम जल्दी शुरू करने और मदद करने वाले'],['able to carry heavy duties','बड़ी ज़िम्मेदारी उठाने वाले'],['sharp and direct','तेज़ और सीधी बात करने वाले'],['charming and fond of growth','आकर्षक और तरक्की पसंद'],['curious and always searching','जिज्ञासु और खोजने वाले'],['strong-minded, you learn from hard times','मज़बूत मन वाले, मुश्किलों से सीखने वाले'],['able to start again after a setback','हार के बाद फिर उठ खड़े होने वाले'],['caring and dependable','ख़याल रखने वाले और भरोसेमंद'],['observant and clever','पैनी नज़र वाले और चतुर'],['proud of family and tradition','परिवार और परंपरा पर गर्व करने वाले'],['friendly and fond of enjoying life','मिलनसार और जीवन का आनंद लेने वाले'],['helpful and true to your word','मददगार और वचन के पक्के'],['skilful with your hands','हाथ के हुनर वाले'],['creative with an eye for beauty','रचनात्मक और सुंदरता की परख वाले'],['independent and flexible','स्वतंत्र और लचीले'],['focused on your goals','लक्ष्य पर ध्यान रखने वाले'],['loyal and good at friendship','वफ़ादार और दोस्ती निभाने वाले'],['responsible and protective','ज़िम्मेदार और रक्षा करने वाले'],['keen to get to the root of things','हर बात की जड़ तक जाने वाले'],['confident and not easily beaten','आत्मविश्वासी और आसानी से हार न मानने वाले'],['steady, with lasting success','धैर्यवान और टिकाऊ सफलता वाले'],['a good listener and learner','अच्छा सुनने और सीखने वाले'],['energetic, with a sense of rhythm','ऊर्जावान और ताल की समझ वाले'],['independent in thought','अपनी सोच रखने वाले'],['serious and idealistic','गंभीर और आदर्शवादी'],['wise and calm','समझदार और शांत'],['kind and protective of others','दयालु और दूसरों का सहारा']];
+const HOUSET=[['your own effort','आपकी अपनी मेहनत'],['money and family','धन और परिवार'],['courage and skills','साहस और हुनर'],['home and mother','घर और माँ'],['study, ideas and children','पढ़ाई, विचार और संतान'],['service and competition','सेवा और प्रतियोगिता'],['partners and dealing with people','साझेदार और लोगों से व्यवहार'],['sudden changes and research','अचानक बदलाव और खोज'],['luck, teachers and travel','भाग्य, गुरु और यात्रा'],['work and public name','कर्म और पहचान'],['income and friends','आमदनी और दोस्त'],['spending and far-off places','खर्च और दूर के स्थान']];
+const VERDICT=[[['Work is well supported. Take the chance when it comes.','काम में अच्छा साथ है। मौका मिले तो लें।'],['Work improves with regular effort.','नियमित मेहनत से काम बढ़ेगा।'],['Work needs patience. Do not change jobs in a hurry.','काम में धैर्य रखें। नौकरी बदलने में जल्दी न करें।']],[['Earning is well supported. Save part of it.','कमाई के अच्छे योग हैं। कुछ हिस्सा बचाएँ।'],['Money grows slowly. Keep a budget.','धन धीरे बढ़ेगा। बजट बनाकर चलें।'],['Be careful with money. Avoid risky loans.','पैसे में सावधानी रखें। जोखिम वाले कर्ज़ से बचें।']],[['Married life has good support.','वैवाहिक जीवन में अच्छा साथ है।'],['Married life improves with time and open talk.','समय और खुली बातचीत से रिश्ता अच्छा होगा।'],['Be patient in marriage and talk openly.','रिश्ते में धैर्य रखें और खुलकर बात करें।']],[['Energy is good. Keep your routine.','ऊर्जा अच्छी है। दिनचर्या बनाए रखें।'],['Energy is average. Exercise and sleep well.','ऊर्जा सामान्य है। कसरत करें और पूरी नींद लें।'],['Look after your health and get regular checkups.','सेहत का ध्यान रखें और नियमित जाँच कराएँ।']]];
+const basisLine=(en,hin)=>`<small class="why">${L(en,hin)}</small>`;
 function areas(f){
   const out=[[['Career','करियर'],10],[['Money','धन'],2],[['Marriage','विवाह'],7],[['Health and energy','स्वास्थ्य और ऊर्जा'],1]];
-  return out.map(([n,h])=>{const at=f.P[Kundli.SIGN_LORD[(K.lagna+h-1)%12]].house;
-    const t=[1,4,5,7,9,10,11].includes(at)?['This area is well supported. Use your chances.','यहाँ अच्छा साथ है। मौके का फ़ायदा लें।']:[6,8,12].includes(at)?['This area needs patience and steady effort.','यहाँ धैर्य और लगातार मेहनत चाहिए।']:['It gets better with regular effort.','रोज़ की मेहनत से सुधार होगा।'];
-    return [tr2(n),tr2(t)];});
+  return out.map(([n,h],k)=>{const lord=Kundli.SIGN_LORD[(K.lagna+h-1)%12], at=f.P[lord].house;
+    const v=VERDICT[k][[1,4,5,7,9,10,11].includes(at)?0:[6,8,12].includes(at)?2:1];
+    return [tr2(n),tr2(v)+basisLine(`From: house ${h} lord ${T(lord)} is in house ${at} (${HOUSET[at-1][0]})`,`आधार: भाव ${h} का स्वामी ${T(lord)} भाव ${at} (${HOUSET[at-1][1]}) में है`)];});
 }
 function summaryBlocks(){
   const f=facts2(), n=NATURE[K.lagna], p=PL[f.lord], d=PL[f.m.lord];
   const blocks=[
-    [L('Your nature','आपका स्वभाव'),[tr2(n[0]),`${L('Strength','ताक़त')}: ${tr2(n[1])}`,`${L('Be careful of','सावधानी')}: ${tr2(n[2])}`]],
-    [L('Right now','अभी का समय'),[`${L('This phase of your life is about','आपके जीवन का यह दौर जुड़ा है')} ${tr2(d[0])}${L('.',' से।')}`,
-      [12,1,2].includes(f.sh)?L('You are in Sade Sati. Keep a daily routine and do not worry.','अभी साढ़े साती चल रही है। दिनचर्या ठीक रखें और घबराएँ नहीं।'):L('No Sade Sati right now.','अभी साढ़े साती नहीं है।')]],
+    [L('Your nature','आपका स्वभाव'),[tr2(n[0])+basisLine(`From: Lagna ${T(Kundli.SIGNS[K.lagna])}`,`आधार: लग्न ${T(Kundli.SIGNS[K.lagna])}`),`${L('Mind','मन')}: ${tr2(MOONT[K.moonSign])}`+basisLine(`From: Moon in ${T(Kundli.SIGNS[K.moonSign])}`,`आधार: चंद्र ${T(Kundli.SIGNS[K.moonSign])} में`),`${L('Birth star','जन्म नक्षत्र')} (${T(K.nak.name)}): ${L('you are','आप')} ${tr2(NAKT[K.nak.i])}${L('.',' हैं।')}`,`${L('Strength','ताक़त')}: ${tr2(n[1])}`,`${L('Be careful of','सावधानी')}: ${tr2(n[2])}`]],
+    [L('Right now','अभी का समय'),[`${L('This phase of your life is about','आपके जीवन का यह दौर जुड़ा है')} ${tr2(d[0])}${L('.',' से।')}`+basisLine(`From: ${T(f.m.lord)} Mahadasha, until ${fd(f.m.end)}`,`आधार: ${T(f.m.lord)} महादशा, ${fd(f.m.end)} तक`),
+      `${L('Just now it also touches','अभी इसमें जुड़े हैं')} ${tr2(PL[f.a.lord][0])}${L('.',' से।')}`+basisLine(`From: ${T(f.a.lord)} Antardasha, until ${fd(f.a.end)}`,`आधार: ${T(f.a.lord)} अंतर्दशा, ${fd(f.a.end)} तक`),
+      [12,1,2].includes(f.sh)?L('You are in Sade Sati. Keep a daily routine and do not worry.','अभी साढ़े साती चल रही है। दिनचर्या ठीक रखें और घबराएँ नहीं।'):L('No Sade Sati right now.','अभी साढ़े साती नहीं है।')].map((x,i)=>i<2?x:x+basisLine(`From: Saturn today is in house ${f.sh} from your Moon`,`आधार: आज शनि आपके चंद्र से भाव ${f.sh} में है`))],
     [L('Life at a glance','जीवन एक नज़र में'),areas(f).map(a=>`${a[0]}: ${a[1]}`)],
-    [L('Lucky for you','आपके लिए शुभ'),[`${L('Number','अंक')}: ${p[1]}`,`${L('Colour','रंग')}: ${tr2(p[2])}`,`${L('Day','दिन')}: ${tr2(p[3])}`,`${L('Birth number','मूलांक')}: ${f.birthNo} · ${L('Destiny number','भाग्यांक')}: ${f.destNo}${f.nameNo?` · ${L('Name number','नामांक')}: ${f.nameNo}`:''}`]],
+    [L('Lucky for you','आपके लिए शुभ'),[`${L('Number','अंक')}: ${p[1]}`+basisLine(`Number, colour and day are from your Lagna lord ${T(f.lord)}`,`अंक, रंग और दिन लग्न स्वामी ${T(f.lord)} से हैं`),`${L('Colour','रंग')}: ${tr2(p[2])}`,`${L('Day','दिन')}: ${tr2(p[3])}`,`${L('Birth number','मूलांक')}: ${f.birthNo} · ${L('Destiny number','भाग्यांक')}: ${f.destNo}${f.nameNo?` · ${L('Name number','नामांक')}: ${f.nameNo}`:''}`]],
     [L('Simple remedies (free)','सरल उपाय (निःशुल्क)'),[tr2(d[4]),tr2(p[4])].filter((x,i,a)=>a.indexOf(x)===i)]];
   return blocks;
 }
-const shareText=()=>`${info.name||L('My Kundli','मेरी कुंडली')}\n`+summaryBlocks().slice(0,4).map(b=>`\n*${b[0]}*\n${b[1].join('\n')}`).join('\n');
+const shareText=()=>`${info.name||L('My Kundli','मेरी कुंडली')}\n`+summaryBlocks().slice(0,4).map(b=>`\n*${b[0]}*\n${b[1].map(x=>x.replace(/<small[^>]*>.*?<\/small>/g,'')).join('\n')}`).join('\n');
 let gender='boy', card2=null;
 function simpleView(){
   const starts=K.letter.toLowerCase(), names=NAMES[gender].filter(x=>x.toLowerCase().startsWith(starts));
@@ -165,7 +173,7 @@ function reportPages(doc){
     for(const w of s.split(' ')){if(row&&c.measureText(row+' '+w).width>W-2*M){out();row=w;}else row=row?row+' '+w:w;} out();};
   fresh();
   line(L('Your Kundli in simple words','आपकी कुंडली आसान शब्दों में'),16,true);
-  for(const b of summaryBlocks()){y+=20;line(b[0],12,true);b[1].forEach(s=>line(s,10));}
+  for(const b of summaryBlocks()){y+=20;line(b[0],12,true);b[1].forEach(s=>line(s.replace(/<[^>]+>/g,' '),10));}
   y+=40;line(L('Life events: favourable times','जीवन घटनाएँ: अनुकूल समय'),16,true);
   lifeLines.forEach(s=>line(s,10));
   y+=20;line(L('Traditional guidance, not a certainty.','परंपरागत मार्गदर्शन है, निश्चित भविष्य नहीं।'),9);
