@@ -1,0 +1,147 @@
+// Tabs, doshas, yogas, houses, Panchang, Rashifal and saved profiles
+(()=>{
+const SL=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+const OWN={Mars:[0,7,9],Mercury:[2,5],Jupiter:[8,11,3],Venus:[1,6,11],Saturn:[9,10,6]};
+const card=(id,title,hin)=>`<div class="card" id="${id}c"><h2 data-hi="${hin}">${title}</h2><div id="${id}"></div></div>`;
+const out=$('out'), matchcard=$('matchcard');
+const tabs=[['simple','Simple','आसान'],['ask','Ask','पूछें'],['kundli','Kundli','कुंडली'],['life','Life Events','जीवन घटनाएँ'],['dosha','Dosha & Yoga','दोष व योग'],['pred','Predictions','फलादेश'],['match','Matching','मिलान'],['panch','Panchang','पंचांग'],['rashi','Rashifal','राशिफल'],['dates','Good Dates','शुभ तारीख'],['fest','Festivals','त्योहार']];
+// sort the existing cards into tabs
+const of=id=>$(id).closest('.card');
+for(const e of out.children) e.dataset.tab='kundli';
+for(const id of['pred','cal','sade','panchak','dasha']) of(id).dataset.tab='pred';
+out.insertAdjacentHTML('afterbegin',card('dosha','Dosha check','दोष जाँच')+card('yoga','Yogas','योग')+card('houses','The 12 houses','बारह भाव'));
+for(const id of['dosha','yoga','houses']) $(id+'c').dataset.tab='dosha';
+out.insertAdjacentHTML('afterbegin',card('life','Life events','जीवन की मुख्य घटनाएँ'));$('lifec').dataset.tab='life';
+out.insertAdjacentHTML('afterend',card('panch','Panchang','पंचांग')+card('rashi','Rashifal','राशिफल')+card('dates','Good date finder','शुभ मुहूर्त')+card('fest','Festivals and fasting days','त्योहार और व्रत')+card('ask','Ask about your Kundli','अपनी कुंडली से पूछें')+card('palm','Palm reading','हस्तरेखा'));$('askc').dataset.tab='ask';$('palmc').dataset.tab='palm';
+out.insertAdjacentHTML('afterbegin',card('simple','Your Kundli in simple words','आपकी कुंडली आसान शब्दों में'));$('simplec').dataset.tab='simple';$('datesc').dataset.tab='dates';$('festc').dataset.tab='fest';
+matchcard.dataset.tab='match';$('panchc').dataset.tab='panch';$('rashic').dataset.tab='rashi';
+$('form').insertAdjacentHTML('afterbegin','<div id="profiles" class="row" style="margin:0 0 12px"></div>');
+$('form').querySelector('button.main').parentNode.insertAdjacentHTML('beforeend','<button type="button" id="save" data-hi="प्रोफ़ाइल सेव करें">Save profile</button>');
+$('form').insertAdjacentHTML('afterend',`<nav id="tabs">${tabs.map(t=>`<button type="button" data-t="${t[0]}" data-hi="${t[2]}">${t[1]}</button>`).join('')}</nav><p class="sub" id="hint" data-hi="ऊपर जन्म विवरण भरकर कुंडली बनाएँ।">Fill in the birth details above and make the Kundli first.</p>`);
+let tab='simple';
+function showTab(){
+  for(const e of document.querySelectorAll('[data-tab]')) e.style.display=e.dataset.tab===tab?'':'none';
+  for(const b of $('tabs').children) b.setAttribute('aria-pressed',b.dataset.t===tab);
+  $('hint').hidden=!!K||!['simple','kundli','life','dosha','pred'].includes(tab);
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;if(tab==='panch')panchang();if(tab==='rashi')rashifal();if(tab==='dates')datesView();if(tab==='fest')festView();if(tab==='ask')askView();if(tab==='palm')palmView();showTab();};
+
+// ---------- doshas, yogas, houses ----------
+function analysis(){
+  const P=Object.fromEntries(K.bodies.map(b=>[b.key,b])), seven=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+  const fromMoon=k=>(P[k].sign-K.moonSign+12)%12+1, kendra=h=>[1,4,7,10].includes(h), lordOf=h=>SL[(K.lagna+h-1)%12];
+  const names=['Anant','Kulik','Vasuki','Shankhpal','Padma','Mahapadma','Takshak','Karkotak','Shankhachur','Ghatak','Vishdhar','Sheshnag'];
+  const namesHi=['अनंत','कुलिक','वासुकि','शंखपाल','पद्म','महापद्म','तक्षक','कर्कोटक','शंखचूड़','घातक','विषधर','शेषनाग'];
+  const side=seven.map(k=>((P[k].lon-P.Rahu.lon+360)%360)<180), ks=side.every(x=>x)||side.every(x=>!x);
+  const pit=[];
+  if(['Rahu','Ketu','Saturn'].some(k=>P[k].sign===P.Sun.sign)) pit.push(L('Sun is with Rahu, Ketu or Saturn','सूर्य के साथ राहु, केतु या शनि'));
+  if(['Rahu','Ketu'].some(k=>P[k].house===9)) pit.push(L('Rahu or Ketu is in the 9th house','नवम भाव में राहु या केतु'));
+  if(['Rahu','Ketu'].some(k=>P[k].sign===P[lordOf(9)].sign&&k!==lordOf(9))) pit.push(L('9th lord is with Rahu or Ketu','नवमेश के साथ राहु या केतु'));
+  const mars=P.Mars.house, mm=fromMoon('Mars'), M=[1,4,7,8,12];
+  const yes=L('Present','है'), no=L('Not present','नहीं है');
+  const row=(n,on,text)=>`<p><b>${n}: ${on?yes:no}</b>${text?`<br>${text}`:''}</p>`;
+  $('dosha').innerHTML=row(L('Mangal Dosha','मंगल दोष'),M.includes(mars),`${L(`Mars is in house ${mars} from Lagna and ${mm} from Moon.`,`मंगल लग्न से ${mars} और चंद्र से ${mm} भाव में है।`)}${M.includes(mars)?' '+L('Cancellations are common; matching checks them.','दोष-भंग आम है; मिलान में जाँच होती है।'):''}`)
+    +row(L('Kaal Sarp Dosha','काल सर्प दोष'),ks,ks?L(`Type: ${names[P.Rahu.house-1]}. All seven planets are on one side of the Rahu-Ketu axis.`,`प्रकार: ${namesHi[P.Rahu.house-1]}। सातों ग्रह राहु-केतु के एक ओर हैं।`):'')
+    +row(L('Pitra Dosha indicators','पितृ दोष के संकेत'),pit.length>0,pit.join('<br>'))
+    +`<p class="sub">${L('Do not be frightened by the word dosha, beta. It does not mean harm will come. Pandits define it in different ways. A prayer, a little charity and respect for elders are enough.','दोष शब्द से डरिए मत, बेटा। इसका मतलब ये नहीं कि अनिष्ट होगा ही। हर परंपरा इसे अलग ढंग से मानती है। प्रार्थना, थोड़ा दान और बड़ों का आदर काफ़ी है।')}</p>`;
+  const Y=[], add=(n,h,why,whyH)=>Y.push(`<p><b>${L(n,h)}</b><br>${L(why,whyH)}</p>`);
+  if(kendra(fromMoon('Jupiter'))) add('Gaja Kesari Yoga','गजकेसरी योग','Jupiter is in a kendra from the Moon. Linked with wisdom and respect.','गुरु चंद्र से केंद्र में है। बुद्धि और सम्मान से जुड़ा।');
+  if(P.Sun.sign===P.Mercury.sign) add('Budhaditya Yoga','बुधादित्य योग','Sun and Mercury are together. Linked with intelligence and expression.','सूर्य-बुध साथ हैं। बुद्धि और अभिव्यक्ति से जुड़ा।');
+  if(P.Moon.sign===P.Mars.sign) add('Chandra Mangal Yoga','चंद्र मंगल योग','Moon and Mars are together. Linked with drive and earning.','चंद्र-मंगल साथ हैं। उत्साह और धन-अर्जन से जुड़ा।');
+  for(const[p,n,h]of[['Mars','Ruchaka','रुचक'],['Mercury','Bhadra','भद्र'],['Jupiter','Hamsa','हंस'],['Venus','Malavya','मालव्य'],['Saturn','Shasha','शश']])
+    if(OWN[p].includes(P[p].sign)&&kendra(P[p].house)) add(`${n} Yoga (Panch Mahapurush)`,`${h} योग (पंच महापुरुष)`,`${p} is strong in its own or exalted sign in a kendra.`,`${T(p)} स्वराशि या उच्च होकर केंद्र में है।`);
+  const together=(a,b)=>a!==b&&P[a].sign===P[b].sign;
+  if([1,4,7,10].some(a=>[5,9].some(b=>together(lordOf(a),lordOf(b))))) add('Raja Yoga','राज योग','A kendra lord and a trikona lord are together. Linked with rise in status.','केंद्र और त्रिकोण के स्वामी साथ हैं। पद-प्रतिष्ठा से जुड़ा।');
+  if(together(lordOf(2),lordOf(11))) add('Dhana Yoga','धन योग','Lords of the 2nd and 11th are together. Linked with savings and gains.','दूसरे और ग्यारहवें के स्वामी साथ हैं। धन-लाभ से जुड़ा।');
+  if([6,8,12].some(h=>[6,8,12].includes(P[lordOf(h)].house))) add('Vipreet Raja Yoga','विपरीत राज योग','A lord of the 6th, 8th or 12th sits in one of these houses. Linked with gains after difficulty.','6, 8 या 12 का स्वामी इन्हीं भावों में है। कठिनाई के बाद लाभ से जुड़ा।');
+  const near=['Mars','Mercury','Jupiter','Venus','Saturn'];
+  if(!near.some(k=>[1,2,12].includes(fromMoon(k)))){const c=near.some(k=>kendra(P[k].house));add('Kemadruma Yoga','केमद्रुम योग',`No planet is beside the Moon. ${c?'Planets in a kendra are considered to cancel it.':'Steady routines and supportive company are advised.'}`,`चंद्र के आसपास कोई ग्रह नहीं। ${c?'केंद्र में ग्रह होने से भंग माना जाता है।':'नियमित दिनचर्या और अच्छी संगति रखें।'}`);}
+  $('yoga').innerHTML=(Y.join('')||`<p>${L('None of the yogas I looked for is here, beta. That is nothing to worry about.','जो योग मैंने देखे, उनमें से कोई नहीं है, बेटा। इसमें चिंता की कोई बात नहीं।')}</p>`)+`<p class="sub">${L('I have looked only at the main yogas. The whole chart decides how strong they are.','मैंने मुख्य योग ही देखे हैं। उनका ज़ोर पूरी कुंडली से तय होता है।')}</p>`;
+  const TH=[['Self and personality','स्वभाव और व्यक्तित्व'],['Money, family and speech','धन, परिवार और वाणी'],['Courage, siblings and skills','साहस, भाई-बहन और कौशल'],['Home, mother and comfort','घर, माता और सुख'],['Learning, creativity and children','विद्या, रचनात्मकता और संतान'],['Daily work, competition and debts','दिनचर्या, प्रतिस्पर्धा और ऋण'],['Marriage and partnership','विवाह और साझेदारी'],['Change, research and hidden matters','परिवर्तन, शोध और गूढ़ विषय'],['Fortune, father and higher learning','भाग्य, पिता और उच्च शिक्षा'],['Career and reputation','कर्म और प्रतिष्ठा'],['Gains and friends','लाभ और मित्र'],['Expenses, travel and rest','व्यय, यात्रा और विश्राम']];
+  $('houses').innerHTML=TH.map((t,i)=>{const s=(K.lagna+i)%12, lord=SL[s], at=P[lord].house, inside=K.bodies.filter(b=>b.house===i+1&&b.key!=='Asc').map(b=>T(b.key)).join(', ');
+    const note=[1,4,5,7,9,10].includes(at)?L('The keeper of this house sits well, beta. These matters get help.','इस घर का मालिक अच्छी जगह बैठा है, बेटा। इन बातों में साथ मिलेगा।'):[6,8,12].includes(at)?L('Here you may need more patience and more sweat.','यहाँ थोड़ा ज़्यादा धीरज और पसीना लग सकता है।'):L('Keep at it, and the fruit will ripen.','लगे रहिए, फल पकेगा।');
+    return`<details${i?'':' open'}><summary><b>${i+1}. ${L(t[0],t[1])}</b></summary><p>${T(Kundli.SIGNS[s])} · ${L('lord','स्वामी')} ${T(lord)} ${L(`in house ${at}`,`${at} भाव में`)} · ${L('planets','ग्रह')}: ${inside||L('none','कोई नहीं')}<br>${note}</p></details>`;}).join('');
+}
+
+// ---------- Panchang ----------
+const CH=[['Udveg','उद्वेग',0],['Char','चर',1],['Labh','लाभ',1],['Amrit','अमृत',1],['Kaal','काल',0],['Shubh','शुभ',1],['Rog','रोग',0]];
+let pdate=new Date().toLocaleDateString('en-CA');
+function placeNow(){
+  if($('country').value==='x'){const lat=+$('lat').value,lon=+$('lon').value;return $('lat').value&&$('lon').value&&$('tz').value?{name:`${lat}, ${lon}`,lat,lon,zone:$('tz').value*60}:null;}
+  const c=towns[$('place').value]; return c?{name:c[0],lat:c[1],lon:c[2],zone:c[3]}:null;
+}
+function panchang(){
+  const box=$('panch'), p=placeNow();
+  if(!p){box.innerHTML=`<p>${L('Choose a town above.','ऊपर शहर चुनें।')}</p>`;return;}
+  const [y,mo,d]=pdate.split('-').map(Number), obs=new Astronomy.Observer(p.lat,p.lon,0);
+  const find=(dir,from)=>{const r=Astronomy.SearchRiseSet('Sun',obs,dir,new Date(from),1.5);return r&&r.date.getTime();};
+  const mid=Kundli.toUTC(y,mo,d,0,0,p.zone).ms, rise=find(1,mid), set=rise&&find(-1,rise), next=set&&find(1,set);
+  const head=`<label>${L('Date','तारीख')}<input type="date" id="pdate" value="${pdate}" min="1900-01-01" max="2099-12-31"></label><p><b>${esc(p.name)}</b> · ${L('change the town above, then tap this tab again','शहर ऊपर बदलें, फिर यह टैब दोबारा दबाएँ')}</p>`;
+  if(!rise||!set||!next){box.innerHTML=head+`<p>${L('Sunrise or sunset could not be worked out here.','यहाँ सूर्योदय या सूर्यास्त नहीं निकल सका।')}</p>`;}
+  else{
+    const tm=ms=>{const off=Kundli.toUTC(y,mo,d,12,0,p.zone).off;return new Date(ms+off*60000).toISOString().slice(11,16);};
+    const span=(a,b)=>`${tm(a)} – ${tm(b)}`, wd=new Date(Date.UTC(y,mo-1,d)).getUTCDay(), part=(set-rise)/8, night=(next-set)/8;
+    const seg=n=>span(rise+(n-1)*part,rise+n*part), t=Kundli.day(rise,0,0), q=Kundli.positions(rise), k=Math.floor(((q.Moon-q.Sun+360)%360)/6);
+    const kar=k===0?'Kimstughna':k>=57?['Shakuni','Chatushpada','Naga'][k-57]:['Bava','Balava','Kaulava','Taitila','Gara','Vanija','Vishti'][(k-1)%7];
+    const DAYS=['Ravivar (Sunday)','Somvar (Monday)','Mangalvar (Tuesday)','Budhvar (Wednesday)','Guruvar (Thursday)','Shukravar (Friday)','Shanivar (Saturday)'];
+    const info2=[[L('Vaar','वार'),T(DAYS[wd])],[L('Tithi','तिथि'),`${T(t.paksha)} ${T(t.tithi)}`],[T('Nakshatra'),T(t.nak.name)],[T('Yoga'),T(t.yoga)],[T('Karana'),T(kar)],[L('Sunrise','सूर्योदय'),tm(rise)],[L('Sunset','सूर्यास्त'),tm(set)],
+      [L('Rahu Kaal','राहु काल'),seg([8,2,7,5,6,4,3][wd])],[L('Yamaganda','यमगंड'),seg([5,4,3,2,1,7,6][wd])],[L('Gulika Kaal','गुलिक काल'),seg([7,6,5,4,3,2,1][wd])],[L('Abhijit Muhurat','अभिजीत मुहूर्त'),wd===3?L('Not used on Wednesday','बुधवार को मान्य नहीं'):span(rise+7*(set-rise)/15,rise+8*(set-rise)/15)]];
+    const chog=(start,len,first,step,base)=>`<table>${Array.from({length:8},(_,i)=>{const c=CH[(first+i*step)%7];return`<tr><td>${span(base+i*len,base+(i+1)*len)}</td><td>${L(c[0],c[1])}</td><td>${c[2]?'▲ '+L('good','शुभ'):'▼ '+L('avoid','टालें')}</td></tr>`}).join('')}</table>`;
+    box.innerHTML=head+`<div class="grid" id="pfacts">${info2.map(f=>`<div><label>${f[0]}</label>${f[1]}</div>`).join('')}</div>
+      <p><b>${L('Day Choghadiya','दिन का चौघड़िया')}</b></p>${chog(rise,part,[0,3,6,2,5,1,4][wd],1,rise)}
+      <p><b>${L('Night Choghadiya','रात का चौघड़िया')}</b></p>${chog(set,night,[5,1,4,0,3,6,2][wd],5,set)}
+      <p class="sub">${L('Local time of the town. Tithi, Nakshatra, Yoga and Karana are those at sunrise.','समय चुने गए शहर का है। तिथि, नक्षत्र, योग और करण सूर्योदय के हैं।')}</p>`;
+  }
+  $('pdate').onchange=e=>{if(e.target.value){pdate=e.target.value;panchang();}};
+}
+
+// ---------- Rashifal ----------
+const MOON=[['A happy mind today, beta. Begin the work that matters.','आज मन खिला रहेगा, बेटा। ज़रूरी काम शुरू कीजिए।'],['Hold the purse and hold the tongue at home.','आज बटुआ और ज़ुबान, दोनों संभालिए।'],['Put in the effort today. Courage will pay you back.','आज मेहनत लगाइए। हिम्मत का फल मिलेगा।'],['Keep the house peaceful. Quarrels can wait, or better, forget them.','घर में शांति रखिए। झगड़ा टालिए, भूल जाएँ तो और अच्छा।'],['Think first today, then move.','आज पहले सोचिए, फिर चलिए।'],['A fine day to clear the work lying pending.','रुके हुए काम निपटाने का बढ़िया दिन है।'],['Meet people, sit together. Partnership goes well.','लोगों से मिलिए, साथ बैठिए। साझेदारी अच्छी रहेगी।'],['Walk slowly today. Keep big decisions for another day.','आज धीरे चलिए। बड़ा फ़ैसला किसी और दिन।'],['A bit of sweet, a bit of salt. Ask an elder.','कुछ मीठा, कुछ खट्टा दिन। किसी बड़े से पूछ लीजिए।'],['Your work will be seen today.','आज आपका काम नज़र में आएगा।'],['Friends stand by you, and something good comes in.','दोस्त साथ देंगे, और कुछ लाभ भी।'],['Rest, beta, and spend with care.','आराम कीजिए, बेटा, और खर्च सोचकर।']];
+const SUNM=[['This month eyes are on you. Keep the temper cool.','इस महीने नज़रें आप पर हैं। मिज़ाज ठंडा रखिए।'],['Save a little, and talk things over with family.','थोड़ा बचाइए, और घरवालों के साथ बैठकर बात कीजिए।'],['A strong month. Take the first step.','दमदार महीना है। पहला कदम उठाइए।'],['The house is asking for your time.','घर आपका समय माँग रहा है।'],['Study and plan. Leave ego outside the door.','पढ़िए, योजना बनाइए। अहं को दरवाज़े के बाहर रखिए।'],['A good time to jump the hurdles.','रुकावटें लाँघने का समय है।'],['Be patient with your partner.','साझेदारी में सब्र रखिए।'],['Go carefully and keep your papers straight.','संभलकर चलिए और कागज़-पत्र ठीक रखिए।'],['Before a big step, ask someone wise.','बड़े कदम से पहले किसी समझदार से पूछिए।'],['Your work picks up speed.','आपके काम में तेज़ी आएगी।'],['Good for gains and for making new friends.','लाभ और नई जान-पहचान के लिए अच्छा।'],['Spend thoughtfully and sleep well.','सोचकर खर्च कीजिए और अच्छी नींद लीजिए।']];
+let rs=null, period='day';
+function rashifal(){
+  if(rs===null) rs=K?K.moonSign:0;
+  const now=new Date(), noon=i=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,12), from=l=>(Math.floor(l/30)-rs+12)%12;
+  const P=Kundli.positions(noon(0).getTime()), tx=a=>L(a[0],a[1]), date=d=>d.toLocaleDateString(L('en-GB','hi-IN'),{weekday:'short',day:'numeric',month:'short'});
+  let body;
+  if(period==='day') body=`<p><b>${date(noon(0))}</b><br>${tx(MOON[from(P.Moon)])}</p>`;
+  if(period==='week') body=`<table>${[0,1,2,3,4,5,6].map(i=>`<tr><td>${date(noon(i))}</td><td>${tx(MOON[from(Kundli.positions(noon(i).getTime()).Moon)])}</td></tr>`).join('')}</table>`;
+  if(period==='month') body=`<p>${tx(SUNM[from(P.Sun)])}</p><p class="sub">${L("Based on the Sun's current sign, which changes around the middle of each month.",'सूर्य की वर्तमान राशि पर आधारित, जो हर महीने के मध्य में बदलती है।')}</p>`;
+  if(period==='year'){const j=(P.Jupiter/30|0), s=(P.Saturn/30|0), jh=(j-rs+12)%12+1, sh=(s-rs+12)%12+1;
+    body=`<p><b>${T('Jupiter')}</b> (${L(`house ${jh}`,`${jh} भाव`)}): ${[2,5,7,9,11].includes(jh)?L('Guru smiles on you, beta. Good for study, family and growing.','गुरु आप पर मेहरबान हैं, बेटा। पढ़ाई, परिवार और तरक्की के लिए अच्छा।'):L('step by step, the hill is climbed.','एक-एक कदम से ही पहाड़ चढ़ा जाता है।')}</p><p><b>${T('Saturn')}</b> (${L(`house ${sh}`,`${sh} भाव`)}): ${[12,1,2].includes(sh)?L('Sade Sati, beta. Keep your routine and do not hurry.','साढ़े साती है, बेटा। दिनचर्या रखिए, हड़बड़ी मत कीजिए।'):[4,8].includes(sh)?L('Dhaiya. Take the long, honest road.','ढैया है। सीधा और सच्चा रास्ता पकड़िए।'):[3,6,11].includes(sh)?L('your sweat will bear fruit now.','अब पसीना रंग लाएगा।'):L('a quiet time. Do your duty well.','शांत समय है। अपना कर्तव्य निभाइए।')}</p><p class="sub">${L("From today's positions; these change during the year.",'आज की ग्रह स्थिति से; वर्ष में बदलती है।')}</p>`;}
+  const PER=[['day','Today','आज'],['week','7 days','7 दिन'],['month','This month','यह महीना'],['year','Year ahead','वर्ष']];
+  $('rashi').innerHTML=`<p>${L('Moon sign (Rashi)','चंद्र राशि')}</p><div class="rashis">${Kundli.SIGNS.map((s,i)=>`<button type="button" data-r="${i}" aria-pressed="${i===rs}">${rashiIcon(i)}<span>${T(s)}</span></button>`).join('')}</div>
+    <div class="row">${PER.map(p=>`<button type="button" data-p="${p[0]}" aria-pressed="${p[0]===period}">${L(p[1],p[2])}</button>`).join('')}</div>${body}<p class="sub">${L('This is for everyone born under this sign, beta, not for you alone.','ये पूरी राशि वालों की बात है, बेटा, अकेले आपकी नहीं।')}</p>`;
+  for(const b of $('rashi').querySelectorAll('[data-r]')) b.onclick=()=>{rs=+b.dataset.r;rashifal();$('rashi').querySelector(`[data-r="${rs}"]`).focus({preventScroll:true});};
+  for(const b of $('rashi').querySelectorAll('[data-p]')) b.onclick=()=>{period=b.dataset.p;rashifal();};
+}
+
+// ---------- saved family profiles (this device only) ----------
+const read=()=>{try{return JSON.parse(localStorage.getItem('profiles'))||[];}catch(e){return[];}};
+const write=l=>{try{localStorage.setItem('profiles',JSON.stringify(l));return true;}catch(e){return false;}};
+let armed=null;
+function profiles(){
+  $('profiles').innerHTML=read().map((p,i)=>`<span><button type="button" data-load="${i}">${esc(p.name)}</button><button type="button" data-del="${i}" aria-label="Delete ${esc(p.name)}">${armed===i?L('Delete?','हटाएँ?'):'×'}</button></span>`).join('');
+}
+$('save').onclick=()=>{
+  const name=$('name').value.trim(), c=$('country').value;
+  if(!name||!$('date').value||!$('time').value||(c!=='x'&&!towns[$('place').value])){$('err').textContent=L('Enter a name, date, time and town to save.','सेव करने के लिए नाम, तारीख, समय और शहर भरें।');return;}
+  const p={name,date:$('date').value,time:$('time').value,country:c,state:$('state').value,town:c==='x'?'':towns[$('place').value][0],lat:$('lat').value,lon:$('lon').value,tz:$('tz').value};
+  const ok=write([...read().filter(x=>x.name!==name),p]);
+  $('err').textContent=ok?L('Saved on this device.','इस डिवाइस पर सेव हो गया।'):L('This browser would not save the profile.','यह ब्राउज़र सेव नहीं कर सका।');
+  profiles();
+};
+$('profiles').onclick=async e=>{
+  const b=e.target.closest('button'); if(!b)return; const list=read();
+  if(b.dataset.del!==undefined){const i=+b.dataset.del; if(armed===i){list.splice(i,1);write(list);armed=null;}else armed=i; profiles();return;}
+  const p=list[+b.dataset.load]; armed=null;
+  profiles(); await loadPerson(p);
+};
+
+// redraw with the rest of the page
+const base=draw;
+draw=function(){base();if(!K)return;analysis();lifeEvents();simpleView();askView();if(tab==='rashi')rashifal();if(tab==='panch')panchang();showTab();};
+for(const id of['en','hi']) $(id).addEventListener('click',()=>{profiles();if(tab==='rashi')rashifal();if(tab==='panch')panchang();if(K){analysis();lifeEvents();simpleView();}if(tab==='dates')datesView();if(tab==='fest')festView();askView();palmView();showTab();});
+if(lang==='hi') setLang('hi');
+profiles();showTab();
+})();

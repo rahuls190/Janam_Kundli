@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Janam Kundli Maker</title>
+<meta name="claude:search" content="A Janam Kundli maker for Indian (Vedic) astrology. Enter date, time and place of birth to see North and South Indian birth charts, planet positions, Nakshatra, Panchang and Vimshottari Dasha, with a newborn name letter and a PDF download.">
+<style>
+/* Janam patrika: parchment leaves, slate double frames, sindoor and saffron ink, a Ganesh ji cover. */
+:root{color-scheme:light;--bg:#e6d3aa;--card:#f4e7c8;--ink:#2a2018;--mute:#66502f;--line:#c9ae7e;--acc:#a3161c;--mari:#d9660f;--soft:#eedcb4;--on-acc:#fff5e0;--head:#22384f;--on-head:#f4e7c8;--frame:#22384f;--gold-ink:#9a5f00;--blend:multiply;--good:#1f6b45;--low:#9c2f49;
+--display:"Rozha One","Tiro Devanagari Hindi",Georgia,serif;--body:Mukta,system-ui,"Noto Sans Devanagari",sans-serif;
+--paper-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .28 0 0 0 0 .1 0 0 0 .5 -.14'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E")}
+:root,:root[data-theme]{color-scheme:light;--grain:var(--paper-grain)}
+:root:lang(hi){--display:"Tiro Devanagari Hindi",Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--grain) var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:1120px;margin:auto;padding:0 16px 32px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;text-wrap:balance}
+h1{margin:0;font-size:32px}h2{font-size:24px;margin:0 0 12px}h3{font-size:18px;margin:0 0 8px}
+p{margin:8px 0}.sub{color:var(--mute);font-size:14px;margin:8px 0 0}
+#head{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:12px 0 16px;padding:40px 24px 84px;background:var(--grain) var(--card);border-radius:4px 10px 10px 4px;border-left:16px solid var(--head);box-shadow:0 14px 24px -14px rgb(0 0 0/.55)}
+#head::after{content:"";position:absolute;inset:8px;border:1.5px solid var(--frame);outline:1px solid var(--frame);outline-offset:-6px;pointer-events:none}
+.corner{position:absolute;width:clamp(76px,22vw,170px);aspect-ratio:1;background:var(--frame);-webkit-mask:url(art-top.webp) top left/contain no-repeat;mask:url(art-top.webp) top left/contain no-repeat;pointer-events:none}
+.corner.tl{top:13px;left:13px}.corner.tr{top:13px;right:13px;transform:scaleX(-1)}
+.corner.bl,.corner.br{width:clamp(88px,26vw,190px);-webkit-mask-image:url(art-base.webp);mask-image:url(art-base.webp);-webkit-mask-position:bottom left;mask-position:bottom left;bottom:13px}.corner.bl{left:13px}.corner.br{right:13px;transform:scaleX(-1)}
+#lang{display:flex;gap:4px;position:relative;z-index:1}#lang button{background:transparent;padding:4px 12px;font-size:14px;min-height:36px;border-color:var(--frame)}
+#lang button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:var(--on-head)}
+.invoke{margin:8px 0 0;font:700 clamp(22px,6.4vw,28px)/1.6 Amita,"Tiro Devanagari Hindi",serif;color:var(--acc);white-space:nowrap}.invoke span{color:var(--gold-ink)}
+#head h1{font-size:clamp(34px,10vw,52px);color:var(--on-head-leaf,var(--frame));line-height:1.4}#head .sub{margin:0}
+#wheel{width:min(360px,100%);aspect-ratio:1;flex:none;border:2px solid var(--mari);border-radius:50%;padding:4px;margin:4px 0}
+#wheel img{display:block;width:100%;height:100%;border-radius:50%;mix-blend-mode:var(--blend);filter:sepia(.55) contrast(1.08)}
+.go{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.go svg{width:28px;height:28px;flex:none}.go svg path{fill:none;stroke:var(--mari);stroke-width:2.6;stroke-linecap:round}.go svg circle{fill:var(--mari)}
+#open{font:18px var(--display);white-space:nowrap;min-height:48px;padding:4px 20px;border-radius:30px;background:var(--acc);border-color:var(--acc);color:var(--on-acc);outline:1px solid var(--mari);outline-offset:2px}
+#open:focus-visible{outline:3px solid var(--mari)}
+body.made #head{flex-direction:row;text-align:left;gap:12px;padding:16px 20px}
+body.made #head .title{flex:1;min-width:0}body.made #head h1{font-size:26px}body.made #wheel{width:60px;margin:0;padding:2px}
+body.made :is(.invoke,.go,.corner,#head .sub){display:none}
+body.made #lang{order:1}
+.card{background:var(--grain) var(--card);border:1.5px solid var(--frame);outline:1px solid var(--frame);outline-offset:-6px;border-radius:4px;padding:20px;margin-bottom:16px}
+.card{position:relative;isolation:isolate}
+body::after{content:"";display:block;height:34px;background:var(--frame);-webkit-mask:url(art-band.webp) left bottom/auto 100% round no-repeat;mask:url(art-band.webp) left bottom/auto 100% round no-repeat}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.grid>.card{margin-bottom:0}.grid:has(>.card){margin-bottom:16px}
+label{display:block;font-size:14px;color:var(--mute)}
+input,select,textarea{width:100%;margin-top:4px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;min-width:0;min-height:44px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 16px;min-height:40px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+button.main,button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+#form button.main{flex:1;max-width:320px;min-height:48px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}.big{font:32px/1.25 var(--display);color:var(--acc)}
+svg{width:100%;height:auto;display:block}svg line,svg rect{stroke:var(--acc);stroke-width:1.2;fill:none}svg text{fill:var(--ink);font-size:14px;text-anchor:middle}svg text.n{fill:var(--acc)}
+svg.chart line{stroke:var(--frame);stroke-width:1.6;stroke-linecap:round}svg.chart .bg{fill:var(--soft);stroke:var(--frame);stroke-width:3}svg.chart .om{fill:var(--mari);opacity:.25;font-size:70px}
+details{border-bottom:1px solid var(--line)}details:last-of-type{border-bottom:0}details summary{cursor:pointer;padding:12px 0}details details{border:0}
+.warn{border-color:var(--acc);border-width:2px}#err{color:var(--acc);font-weight:600;margin:8px 0 0}#err:empty{display:none}
+#facts,#pfacts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#facts>div,#pfacts>div{background:var(--soft);border-radius:8px;padding:8px 12px;font-weight:600}#facts label,#pfacts label{font-weight:400}
+[hidden]{display:none!important}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal b{font-size:12px;color:var(--mute);text-align:center}
+.cal button{padding:4px 0;line-height:1.2}.cal .good{background:var(--good);border-color:var(--good);color:#fff}.cal .low{background:var(--low);border-color:var(--low);color:#fff}.cal .sel{outline:3px solid var(--mari);outline-offset:-1px}.cal small{display:block;font-size:12px}
+#slip{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;border-left:8px solid var(--frame)}
+#slip .who{flex:1;min-width:200px}#slip .who b{font:24px var(--display);display:block}#slip .row{margin:0}
+#slip dl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}#slip dl div{background:var(--soft);border-radius:8px;padding:4px 12px;font-size:14px}#slip dt{display:inline;color:var(--mute);margin-right:6px}#slip dd{display:inline;margin:0;font-weight:600}
+#shell{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+#tabs{display:flex;flex-direction:column;gap:4px;overflow:auto;background:var(--bg);padding:12px 0;min-width:0}
+#tabs button{flex:none;text-align:left;background:transparent;border-color:transparent;padding:4px 12px}#tabs button:hover{background:var(--card)}
+#tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+#tabs .group{display:block;font:14px var(--display);color:var(--mute);padding:16px 12px 4px;border-bottom:1px solid var(--line);margin-bottom:4px}#tabs .group:first-child{padding-top:0}
+#menubar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:8px 0;margin-bottom:8px;min-width:0;scroll-margin-top:0}
+#menu{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+#menu::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#menu[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+@media(max-width:899px){#tabs{display:none;max-height:calc(100dvh - 80px);margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px}#menubar.open #tabs{display:flex}#tabs button{min-height:44px}}
+@media(min-width:900px){#shell{grid-template-columns:200px minmax(0,1fr)}
+#menubar{display:contents}#menu{display:none}
+#tabs{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh}#tabs button{min-height:36px}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:8px}.tile:last-child{grid-column:1/-1}@media(max-width:640px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--soft);border-radius:8px;padding:12px 16px}.tile ul{margin:0;padding-left:20px}.tile li{margin:4px 0}
+#profiles:empty{display:none}#profiles span{display:inline-flex;gap:4px}
+a{color:var(--acc)}a.share{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--good);color:#fff;text-decoration:none}
+.filebtn{flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;background:var(--acc);color:var(--on-acc);font-size:16px;font-weight:600;cursor:pointer;position:relative}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}.filebtn:focus-within{outline:3px solid var(--mari);outline-offset:2px}.filebtn.off{opacity:.5}
+.rashi{display:inline-block;width:28px;height:28px;flex:none;border-radius:50%;vertical-align:-8px;margin-right:6px;object-fit:cover}
+.rashis{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 16px}
+.rashis button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:4px 4px 8px;font-size:13px;line-height:1.25;text-align:center}
+.rashis .rashi{width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:6px}
+.rashis button[aria-pressed=true]{box-shadow:0 0 0 3px var(--mari)}
+.palmwrap{position:relative;width:fit-content;max-width:100%;margin:12px auto 0}
+#palmcanvas{display:block;max-width:100%;max-height:420px;border:1.5px solid var(--frame);border-radius:8px}
+.palmwrap svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}.palmwrap g{cursor:pointer;transition:opacity .2s}
+.palmwrap text{fill:#fff;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.legend button{display:flex;align-items:center;gap:8px;min-height:44px;border:2px solid var(--lc)}.legend span.none{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:2px dashed var(--frame);border-radius:8px;opacity:.65;--lc:#777}
+.legend button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 3px var(--lc)}
+.legend i,h3.linked i{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--lc);color:#fff;font:700 13px/1 system-ui}
+h3.linked{display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:3px solid var(--lc);padding-bottom:4px;scroll-margin-top:80px}
+#copybox{width:100%}
+@media(max-width:520px){body.made #head{flex-wrap:wrap}body.made #lang{order:-1;width:100%;justify-content:flex-end}.card{padding:14px 14px 44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amita:wght@700&family=Mukta:wght@400;500;600&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap"></head><body><main>
+<header id="head">
+<div id="lang"><button type="button" id="en" aria-pressed="true">English</button><button type="button" id="hi" aria-pressed="false">हिन्दी</button></div>
+<p class="invoke" lang="hi">श्री <span>गणेशाय</span> नमः</p>
+<div class="title"><h1 data-hi="जन्म कुंडली">Janam Kundli</h1><p class="sub" data-hi="वैदिक जन्म पत्रिका, लाहिरी अयनांश">Vedic birth chart, Lahiri ayanamsa</p></div>
+<div id="wheel"><img src="mandala.webp" alt="गणेश जी"></div>
+<div class="go"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-15V15M-15 0H15M0-15H14M15 0V14M0 15H-14M-15 0V-14"/><circle cx="7" cy="-7" r="2.6"/><circle cx="7" cy="7" r="2.6"/><circle cx="-7" cy="7" r="2.6"/><circle cx="-7" cy="-7" r="2.6"/></svg><button type="button" id="open" data-hi="पत्रिका खोलें">Open your patrika</button><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-15V15M-15 0H15M0-15H14M15 0V14M0 15H-14M-15 0V-14"/><circle cx="7" cy="-7" r="2.6"/><circle cx="7" cy="7" r="2.6"/><circle cx="-7" cy="7" r="2.6"/><circle cx="-7" cy="-7" r="2.6"/></svg></div>
+</header>
+<form class="card" id="form">
+<div class="grid">
+<label><span data-hi="नाम (वैकल्पिक)">Name (optional)</span><input id="name" autocomplete="off"></label>
+<label><span data-hi="जन्म तारीख">Date of birth</span><input id="date" type="date" min="1900-01-01" max="2099-12-31" required></label>
+<label><span data-hi="जन्म समय">Time of birth</span><input id="time" type="time" required></label>
+<label><span data-hi="जन्म का देश">Country of birth</span><select id="country"></select></label>
+<label><span data-hi="शहर खोजें">Find your town</span><input id="find" list="townlist" autocomplete="off" placeholder="Type 2 letters"><datalist id="townlist"></datalist></label>
+<label><span data-hi="राज्य">State or region</span><select id="state"></select></label>
+<label><span data-hi="शहर या कस्बा">Town or city</span><select id="place"></select></label>
+</div>
+<div class="grid" id="custom" hidden style="margin-top:12px">
+<label><span data-hi="अक्षांश (उत्तर +)">Latitude (north +)</span><input id="lat" type="number" step="any" min="-66" max="66"></label>
+<label><span data-hi="देशांतर (पूर्व +)">Longitude (east +)</span><input id="lon" type="number" step="any" min="-180" max="180"></label>
+<label><span data-hi="UTC से घंटे (भारत 5.5)">Hours from UTC at that date (India 5.5)</span><input id="tz" type="number" step="0.25" min="-12" max="14"></label>
+</div>
+<div class="row"><button class="main" data-hi="कुंडली बनाएँ">Make Kundli</button><button type="button" id="newborn" aria-pressed="false" data-hi="नवजात मोड">Newborn mode</button></div>
+<p id="err"></p>
+</form>
+<div class="card" id="matchcard"><h2 data-hi="कुंडली मिलान">Kundli matching</h2>
+<p class="sub" data-hi="ऊपर वधू का विवरण भरकर कुंडली बनाएँ और “वधू” चुनें। फिर वर के लिए यही करें।">Enter the bride's details above, make the Kundli and tap "Use as bride". Then do the same for the groom.</p>
+<div class="row" style="margin:0"><button type="button" id="asB" disabled data-hi="वधू बनाएँ">Use as bride</button><button type="button" id="asG" disabled data-hi="वर बनाएँ">Use as groom</button></div>
+<div id="match"></div>
+<details style="margin-top:8px"><summary><b data-hi="नाम से मिलान (जन्म समय न हो)">Match by name (no birth time)</b></summary><div class="grid"><label><span data-hi="वधू का नाम अक्षर">Bride's name syllable</span><select id="nb"></select></label><label><span data-hi="वर का नाम अक्षर">Groom's name syllable</span><select id="ng"></select></label></div><div id="nameout"></div></details></div>
+<div id="out" hidden>
+<div class="card warn" id="warn" hidden></div>
+<div class="card" id="baby" hidden></div>
+<div class="card"><h2 id="who"></h2><div class="grid" id="facts"></div>
+<div class="row"><button type="button" id="north" aria-pressed="true" data-hi="उत्तर भारतीय">North Indian</button><button type="button" id="south" aria-pressed="false" data-hi="दक्षिण भारतीय">South Indian</button><button type="button" id="pdf" hidden data-hi="PDF डाउनलोड">Download PDF</button></div></div>
+<div class="grid"><div class="card"><h2 data-hi="लग्न कुंडली (D1)">Lagna chart (D1)</h2><div id="d1"></div></div><div class="card"><h2 data-hi="नवांश (D9)">Navamsa (D9)</h2><div id="d9"></div></div></div>
+<div class="card scroll"><h2 data-hi="ग्रह स्थिति">Planets</h2><table id="planets"></table></div>
+<div class="card"><h2 data-hi="फलादेश">Predictions</h2><div id="pred"></div></div>
+<div class="card"><h2 data-hi="शुभ और कमज़ोर दिन">Best and low days</h2><label><span data-hi="महीना">Month</span><input type="month" id="month" min="1900-01" max="2099-12"></label><div class="cal" id="cal" style="margin-top:10px"></div><div id="dayinfo"></div><div id="lists"></div>
+<p class="sub" data-hi="▲ शुभ · ▼ कमज़ोर · दोपहर के चंद्र और तारा बल पर आधारित। यह पारंपरिक मार्गदर्शन है, निश्चित नहीं।">▲ good · ▼ low · based on the Moon's position and Tara at noon, your time, against this birth chart. A traditional guide, not a certainty.</p></div>
+<div class="card"><h2 data-hi="साढ़े साती">Sade Sati (साढ़े साती)</h2><div id="sade"></div></div>
+<div class="card"><h2 data-hi="पंचक">Panchak</h2><div id="panchak"></div></div>
+<div class="card"><h2 data-hi="विंशोत्तरी दशा">Vimshottari Dasha</h2><div id="dasha"></div></div>
+<p class="sub" data-hi="राहु-केतु मध्यम गणना से हैं। (व) = वक्री। भाव पूर्ण-राशि पद्धति से हैं। महत्वपूर्ण निर्णय से पहले अपने ज्योतिषी से सलाह लें। स्थान डेटा: GeoNames (CC BY 4.0), Countries States Cities Database (ODbL).">Rahu and Ketu use the mean node. (R) = retrograde. Houses are whole-sign. Confirm important decisions with your family astrologer. Town data: GeoNames (CC BY 4.0) and Countries States Cities Database (ODbL).</p>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="places.js"></script>
+<script src="countries.js"></script>
+<script src="engine.js"></script>
+<script src="hi.js"></script>
+<script src="match.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+let towns=[],states={};const cache={};
+$('country').innerHTML=COUNTRIES.map(c=>opt(c[0],c[1])).join('')+opt('x','Other (enter coordinates)');
+function fillTowns(){
+  towns=states[$('state').value]||[];
+  $('place').innerHTML=(towns.length>1?opt('','Choose town'):'')+towns.map((c,i)=>opt(i,c[0])).join('');
+}
+async function fillStates(){
+  const C=$('country').value; states={}; towns=[]; $('custom').hidden=C!=='x';
+  $('state').disabled=$('place').disabled=C==='x';
+  $('state').innerHTML=$('place').innerHTML=opt('',C==='x'?'Use the boxes below':'Loading…');
+  if(C==='x')return;
+  try{
+    if(C==='IN'){for(const k in PLACES)states[k]=PLACES[k].map(t=>[...t,'Asia/Kolkata']);}
+    else{
+      const L=COUNTRIES.find(c=>c[0]===C)[2];
+      cache[L]=cache[L]||await (await fetch(`w/${L}.json`)).json();
+      const d=cache[L][C]; for(const k in d.s)states[k]=d.s[k].map(t=>[t[0],t[1],t[2],d.z[t[3]]]);
+    }
+  }catch(e){$('err').textContent='The place list did not load. Choose "Other" or reload.';return;}
+  if($('country').value!==C)return;
+  $('err').textContent='';
+  $('state').innerHTML=Object.keys(states).map(n=>opt(n,n)).join(''); fillTowns();
+}
+$('country').onchange=fillStates; $('state').onchange=fillTowns;
+$('country').value='IN';
+const ready=fillStates().then(()=>{$('state').value='Delhi';fillTowns();const i=towns.findIndex(c=>c[0]==='Delhi');if(i>=0)$('place').value=i;});
+let style='north',baby=false,K,info;
+const AB={Asc:'As',Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa',Rahu:'Ra',Ketu:'Ke'};
+const short=i=>T(Kundli.SIGNS[i].split(' ')[0]);
+// chart geometry in a 360 square, shared by screen and PDF
+const tr=s=>T(s);
+function chart(d9){
+  const L=[],T=[],S=360, sg=b=>d9?b.nav:b.sign, asc=sg(K.bodies[0]);
+  const occ=s=>K.bodies.filter(b=>sg(b)===s&&(style==='north'?b.key!=='Asc':true)).map(b=>tr(AB[b.key])+(b.retro&&!d9?(hi()?'(व)':'(R)'):''));
+  const put=(list,x,y)=>{const rows=[];for(let i=0;i<list.length;i+=2)rows.push(list.slice(i,i+2).join(' '));rows.forEach((r,i)=>T.push([r,x,y+(i-(rows.length-1)/2)*15]));};
+  const R=[[0,0,S,0],[S,0,S,S],[S,S,0,S],[0,S,0,0]];L.push(...R);
+  if(style==='north'){
+    L.push([0,0,S,S],[S,0,0,S]);
+    const P=[[180,0],[177,58],[136,52],[90,90]], at=(t,i)=>{const u=1-t;return u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i];};
+    for(const swap of[0,1])for(const mx of[0,1])for(const my of[0,1]){
+      const q=t=>{let x=at(t,0),y=at(t,1);if(swap)[x,y]=[y,x];return[mx?S-x:x,my?S-y:y];};
+      for(let k=0;k<14;k++)L.push([...q(k/14),...q((k+1)/14)]);}
+    const C=[[180,90],[90,36],[36,90],[90,180],[36,270],[90,324],[180,270],[270,324],[324,270],[270,180],[324,90],[270,36]];
+    const N=[[180,162],[90,75],[75,90],[162,180],[75,270],[90,288],[180,202],[270,288],[285,270],[198,180],[285,90],[270,75]];
+    for(let h=0;h<12;h++){const s=(asc+h)%12;T.push([String(s+1),N[h][0],N[h][1],1]);put(occ(s),C[h][0],C[h][1]);}
+  }else{
+    const P=[[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1],[0,0]];
+    for(let s=0;s<12;s++){const x=P[s][0]*90,y=P[s][1]*90;L.push([x,y,x+90,y],[x+90,y,x+90,y+90],[x+90,y+90,x,y+90],[x,y+90,x,y]);
+      T.push([short(s),x+45,y+15,1]);put(occ(s),x+45,y+52);}
+    T.push([tr(d9?'Navamsa':'Rashi'),180,180,1]);
+  }
+  return{L,T};
+}
+const svg=c=>`<svg class="chart" viewBox="-8 -8 376 376" role="img" aria-label="Kundli chart"><rect class="bg" x="-6" y="-6" width="372" height="372" rx="22"/><text class="om" x="180" y="204">ॐ</text>${c.L.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('')}${c.T.map(t=>`<text x="${t[1]}" y="${t[2]+4}"${t[3]?' class="n"':''}>${t[0]}</text>`).join('')}</svg>`;
+const dms=x=>{const m=Math.floor(x*60+1e-6);return Math.floor(m/60)+'° '+String(m%60).padStart(2,'0')+'′'};
+const local=ms=>new Date(ms+K.off*60000);
+const fd=ms=>new Date(ms+K.off*60000).toLocaleDateString(L('en-GB','hi-IN'),{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+const ft=ms=>local(ms).toISOString().slice(11,16);
+const PAYA=[['Gold (Swarna)','सोना (स्वर्ण)'],['Silver (Rajat)','चांदी (रजत)'],['Copper (Tamra)','तांबा (ताम्र)'],['Iron (Loha)','लोहा']];
+// by Moon's house from Lagna
+const payaHouse=()=>{const h=K.bodies.find(b=>b.key==='Moon').house;return[1,6,11].includes(h)?0:[2,5,9].includes(h)?1:[3,7,10].includes(h)?2:3;};
+// by birth Nakshatra: Revati-Bharani gold, Krittika-Mrigashira iron, Ardra-Anuradha silver, Jyeshtha-U.Bhadrapada copper
+const payaNak=()=>{const i=K.nak.i;return i===26||i<=1?0:i<=4?3:i<=16?1:2;};
+const paya=i=>PAYA[i][hi()?1:0];
+function facts(){const n=K.nak;const v=[['Lagna',Kundli.SIGNS[K.lagna]],['Rashi (Moon sign)',Kundli.SIGNS[K.moonSign]],['Nakshatra',`${n.name}, Pada ${n.pada}`],['Nakshatra lord',n.lord],['Sun sign (sidereal)',Kundli.SIGNS[K.sunSign]],['Tithi',`${K.paksha} ${K.tithi}`],['Vaar',K.vaar],['Yoga',K.yoga],['Karana',K.karana],['Sunrise',K.sunrise?ft(K.sunrise):'-']];return v.map(([k,x])=>[T(k),k==='Nakshatra'?`${T(n.name)}, ${L('Pada','पद')} ${n.pada}`:k==='Tithi'?`${T(K.paksha)} ${T(K.tithi)}`:T(x)]).concat([[L('Paya (Moon house)','पाया (चंद्र भाव)'),paya(payaHouse())],[L('Paya (Nakshatra)','पाया (नक्षत्र)'),paya(payaNak())],[L('Born in Panchak','पंचक में जन्म'),K.bodies.find(b=>b.key==='Moon').lon>=300?L('Yes','हाँ'):L('No','नहीं')]]);}
+const rows=()=>K.bodies.map(b=>[b.key==='Asc'?T('Lagna'):T(b.key)+(b.retro?L(' (R)',' (व)'):''),T(Kundli.SIGNS[b.sign]),dms(b.deg),`${T(b.nak.name)} ${b.nak.pada}`,String(b.house)]);
+const first=()=>{const b=K.dasha.balance,y=Math.floor(b),m=Math.floor((b-y)*12);const p=T(K.dasha.list[0].lord);return L(`${p} Mahadasha at birth, ${y} years ${m} months left`,`जन्म के समय ${p} महादशा, ${y} वर्ष ${m} महीने शेष`);};
+const THEME={Sun:'confidence, recognition and dealings with seniors or father',Moon:'feelings, home, mother and change',Mars:'energy, effort, courage and property; go slower on anger and risk',Mercury:'learning, communication, trade and skills',Jupiter:'growth, guidance, family and good counsel',Venus:'relationships, comfort, art and design',Saturn:'duty, patience and slow steady results',Rahu:'ambition, new or foreign things and sudden turns; check facts twice',Ketu:'reflection, detachment and focus on inner work'};
+let sel=null;
+const THEME_HI={Sun:'आत्मविश्वास, मान-सम्मान, पिता और वरिष्ठ',Moon:'मन, घर, माता और बदलाव',Mars:'ऊर्जा, साहस और संपत्ति; क्रोध और जोखिम में धैर्य रखें',Mercury:'पढ़ाई, संवाद, व्यापार और कौशल',Jupiter:'उन्नति, मार्गदर्शन और परिवार',Venus:'संबंध, सुख, कला और डिज़ाइन',Saturn:'कर्तव्य, धैर्य और धीमे पर स्थिर परिणाम',Rahu:'महत्वाकांक्षा, नई या विदेशी चीज़ें और अचानक मोड़; तथ्य दोबारा जाँचें',Ketu:'चिंतन, वैराग्य और आत्म-विकास'};
+function predict(){
+  const now=Date.now(), m=K.dasha.list.find(x=>now<x.end)||K.dasha.list[0], a=m.sub.find(x=>now<x.end)||m.sub[0];
+  const t=Kundli.transit(now), from=s=>(s-K.moonSign+12)%12+1, j=from(t.jupiter), st=from(t.saturn);
+  const born=K.utc>now-86400000*365;
+  const good=[2,5,7,9,11].includes(j), sade=[12,1,2].includes(st), dh=[4,8].includes(st), fav=[3,6,11].includes(st), th=hi()?THEME_HI:THEME;
+  $('pred').innerHTML=hi()?`<p>आओ बेटा, बैठो। देखें आपका समय क्या कहता है।</p><p><b>अभी की दशा:</b> ${T(m.lord)} महादशा, ${T(a.lord)} अंतर्दशा, ${fd(a.end)} तक।</p><p>इस दौर की बड़ी बात: ${th[m.lord]}। और इन दिनों: ${th[a.lord]}।${born?' बच्चा छोटा है, तो इसे घर के माहौल और स्वभाव की बात समझिए।':''}</p><p><b>गुरु</b> चंद्र राशि से ${j} भाव में हैं: ${good?'गुरु का हाथ सिर पर है, बढ़ने का समय है।':'धीरे-धीरे, मेहनत से ही आगे बढ़ेंगे।'}</p><p><b>शनि</b> चंद्र राशि से ${st} भाव में हैं: ${sade?'साढ़े साती चल रही है। घबराइए मत। सोचकर चलिए और धीरज रखिए।':dh?'ढैया है। हड़बड़ी और शॉर्टकट से दूर रहिए।':fav?'मेहनत कीजिए, फल देने वाला समय है।':'सीधा-सादा समय है। लगन से काम करते रहिए।'}</p>`
+  :`<p>Come, beta, sit. Let us see what your time says.</p><p><b>Your period now:</b> ${m.lord} Mahadasha, ${a.lord} Antardasha, until ${fd(a.end)}.</p><p>The big story of these years is ${th[m.lord]}. And just now, ${th[a.lord]}.${born?' The child is small, so read this as the mood of the home and the nature of the child.':''}</p><p><b>Jupiter</b> sits ${j} from your Moon sign: ${good?'Guru has a hand on your head. A time to grow.':'slow and steady, your own effort will move you.'}</p><p><b>Saturn</b> sits ${st} from your Moon sign: ${sade?'this is Sade Sati. Do not panic. Think, plan and be patient.':dh?'this is Dhaiya. Stay away from hurry and shortcuts.':fav?'work hard, this time gives fruit.':'a plain, simple time. Keep doing your work with heart.'}</p>`;
+}
+function calendar(){
+  const [y,m]=$('month').value.split('-').map(Number); if(!y)return;
+  const n=new Date(y,m,0).getDate(), days=[];
+  for(let d=1;d<=n;d++) days.push({d,date:new Date(y,m-1,d,12),...Kundli.day(new Date(y,m-1,d,12).getTime(),K.moonSign,K.nak.i)});
+  const today=new Date(); if(!sel||sel>n) sel=(today.getFullYear()===y&&today.getMonth()===m-1)?today.getDate():1;
+  $('cal').innerHTML=L(['Su','Mo','Tu','We','Th','Fr','Sa'],['र','सो','मं','बु','गु','शु','श']).map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(new Date(y,m-1,1).getDay())+
+    days.map(x=>`<button type="button" class="${x.level}${x.d===sel?' sel':''}" data-d="${x.d}" aria-label="${x.d}, ${x.level}">${x.d}<small>${x.level==='good'?'▲':x.level==='low'?'▼':'•'}</small></button>`).join('');
+  const x=days[sel-1], label={good:L('Good day','शुभ दिन'),normal:L('Normal day','सामान्य दिन'),low:L('Low day','कमज़ोर दिन')}[x.level];
+  if(Kundli.inPanchak(x.date.getTime())) x.notes.push('Panchak at noon: postpone roof work, fuel storage, bed making and southward journeys.');
+  $('dayinfo').innerHTML=`<p><b>${x.date.toLocaleDateString(L('en-GB','hi-IN'),{weekday:'long',day:'numeric',month:'long'})}: ${label}</b><br>${T(x.paksha)} ${T(x.tithi)} · ${T(x.nak.name)} · ${T(x.tara)} ${L('Tara','तारा')} · ${L(`Moon in ${x.house} from Rashi`,`राशि से ${x.house} भाव में चंद्र`)}</p><p><b>${L('Precautions','सावधानी')}:</b> ${x.notes.length?x.notes.map(T).join(' '):L('Nothing special. Carry on as usual.','कोई विशेष बात नहीं। सामान्य रूप से काम करें।')}</p>`;
+  const list=l=>days.filter(x=>x.level===l).map(x=>x.d).join(', ')||L('none','कोई नहीं');
+  $('lists').innerHTML=`<p><b>${L('Best days','शुभ दिन')}:</b> ${list('good')}<br><b>${L('Low days','कमज़ोर दिन')}:</b> ${list('low')}</p>`;
+}
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.d;calendar();}};
+$('month').onchange=()=>{sel=null;if(K)calendar();};
+$('month').value=new Date().toLocaleDateString('en-CA').slice(0,7);
+const PHASE={12:['Rising phase (Saturn 12th)','Hold your money, sleep well, beta, and stay away from risky loans.'],1:['Peak phase (Saturn on Moon)','Keep your days simple and steady. Do not rush a big decision, and when the load is heavy, ask for help.'],2:['Setting phase (Saturn 2nd)','Weigh your words at home, and keep your savings and papers in order.']};
+let stays={key:'',list:[]};
+const PHASE_HI={12:['पहला चरण (शनि 12वें)','पैसा संभालिए, नींद पूरी लीजिए, बेटा, और जोखिम वाले कर्ज़ से दूर रहिए।'],1:['मध्य चरण (शनि चंद्र पर)','दिनचर्या सीधी रखिए। बड़े फ़ैसले में जल्दी मत कीजिए, और बोझ भारी लगे तो मदद माँगिए।'],2:['अंतिम चरण (शनि दूसरे)','घर में तौलकर बोलिए, और बचत व कागज़ ठीक रखिए।']};
+function sadeSati(){
+  const P=hi()?PHASE_HI:PHASE, to=L('to','से');
+  const Y=365.25*86400000, key=String(K.utc);
+  if(stays.key!==key) stays={key,list:Kundli.saturnStays(K.utc-8*Y,K.utc+110*Y)};
+  const house=x=>(x.sign-K.moonSign+12)%12+1, now=Date.now(), cycles=[];
+  for(const x of stays.list.filter(x=>[12,1,2].includes(house(x)))){
+    const c=cycles[cycles.length-1];
+    if(c&&x.start-c.end<1.5*Y){c.parts.push(x);c.end=x.end;}else cycles.push({start:x.start,end:x.end,parts:[x]});
+  }
+  const list=cycles.filter(c=>c.end>K.utc&&c.start<K.utc+100*Y), cur=list.find(c=>now>=c.start&&now<c.end), next=list.find(c=>c.start>now);
+  const at=stays.list.find(x=>now>=x.start&&now<x.end), h=at&&house(at);
+  let top;
+  if(at&&P[h]) top=`<p><b>${L('Active now','अभी चल रही है')}: ${P[h][0]}</b>, ${L(`until ${fd(at.end)}`,`${fd(at.end)} तक`)}${L('.','।')}</p><p><b>${L('Precaution','सावधानी')}:</b> ${P[h][1]}</p>`;
+  else if(cur) top=`<p><b>${L('Short break','थोड़ा विराम')}:</b> ${L('Saturn has stepped out for a while (retrograde movement) within this Sade Sati.','वक्री गति से शनि कुछ समय के लिए बाहर गए हैं।')}</p>`;
+  else top=`<p><b>${L('Not active now.','अभी साढ़े साती नहीं है।')}</b>${next?L(` Next begins ${fd(next.start)}.`,` अगली ${fd(next.start)} से।`):''}${h===4||h===8?L(' Dhaiya (छोटी पनौती) is running: avoid shortcuts and rushed commitments.',' ढैया चल रही है: जल्दबाज़ी से बचें।'):''}</p>`;
+  $('sade').innerHTML=top+list.map(c=>`<details${c===cur?' open':''}><summary><b>${fd(c.start)} ${to} ${fd(c.end)}</b>${c===cur?L(' · current',' · वर्तमान'):c.end<now?L(' · past',' · बीत चुकी'):''}</summary><table>${c.parts.map(x=>`<tr><td>${P[house(x)][0]}</td><td>${fd(x.start)} ${to} ${fd(x.end)}</td></tr>`).join('')}</table></details>`).join('')+`<p class="sub">${L('This is counted from the Moon sign, and a phase can come back when Shani walks backwards. The whole chart matters. Read the Hanuman Chalisa, give on Saturday and help someone in need.','ये चंद्र राशि से गिना है, और शनि उलटे चलें तो चरण लौट भी सकता है। पूरी कुंडली मायने रखती है। हनुमान चालीसा पढ़िए, शनिवार को दान कीजिए और किसी ज़रूरतमंद का हाथ थामिए।')}</p>`;
+}
+const pair={b:null,g:null};
+const PTYPE={0:['Rog Panchak','रोग पंचक'],1:['Raj Panchak','राज पंचक'],2:['Agni Panchak','अग्नि पंचक'],3:['Panchak (no special type)','पंचक (सामान्य)'],4:['Panchak (no special type)','पंचक (सामान्य)'],5:['Chor Panchak','चोर पंचक'],6:['Mrityu Panchak','मृत्यु पंचक']};
+function showPanchak(){
+  const list=Kundli.panchaks(Date.now(),4), now=Date.now();
+  // shown in the viewer's own time
+  const f=ms=>new Date(ms).toLocaleString(L('en-GB','hi-IN'),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+  $('panchak').innerHTML=`<p><b>${now>=list[0].start?L('Panchak is running now.','अभी पंचक चल रहा है।'):L('No Panchak right now.','अभी पंचक नहीं है।')}</b></p><table>${list.map(x=>`<tr><td><b>${PTYPE[new Date(x.start).getDay()][hi()?1:0]}</b><br>${f(x.start)} ${L('to','से')} ${f(x.end)}</td></tr>`).join('')}</table>
+  <p><b>${L('Traditionally avoided','परंपरा में वर्जित')}:</b> ${L('collecting wood or fuel, casting a roof, making a bed or cot, and starting a journey to the south.','लकड़ी या ईंधन इकट्ठा करना, छत डालना, पलंग या चारपाई बनवाना और दक्षिण दिशा की यात्रा शुरू करना।')}</p>
+  <p class="sub">${L('Times are in your time zone. The type follows the weekday on which Panchak begins.','समय आपके टाइम ज़ोन में है। पंचक का प्रकार उसके शुरू होने के वार से तय होता है।')}</p>`;
+}
+function draw(){
+  if(!K)return;
+  $('who').textContent=`${info.name||L('Janam Kundli','जन्म कुंडली')} · ${info.when} · ${info.place}`;
+  $('facts').innerHTML=facts().map(f=>`<div><label>${f[0]}</label>${f[1]}</div>`).join('');
+  $('d1').innerHTML=svg(chart(false));$('d9').innerHTML=svg(chart(true));
+  $('planets').innerHTML='<tr>'+['Graha','Rashi','Degree','Nakshatra, Pada','House'].map(h=>`<th>${T(h)}</th>`).join('')+'</tr>'+rows().map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+  $('dasha').innerHTML=`<p>${first()}</p>`+K.dasha.list.map((m,i)=>`<details${i?'':' open'}><summary><b>${T(m.lord)}</b> · ${fd(m.start)} ${L('to','से')} ${fd(m.end)}</summary><table>${m.sub.map(s=>`<tr><td>${T(m.lord)} / ${T(s.lord)}</td><td>${fd(s.start)} ${L('to','से')} ${fd(s.end)}</td></tr>`).join('')}</table></details>`).join('');
+  $('warn').hidden=!K.warn.length;$('warn').textContent=K.warn.length?L('Check the birth time: ','जन्म समय जाँचें: ')+K.warn.map(T).join(' '):'';
+  $('baby').hidden=!baby;
+  const mi=K.nak.i, pd=K.nak.pada-1, all=hi()?LET_HI[mi]:K.letters;
+  $('baby').innerHTML=`<h2>${L('Newborn','नवजात शिशु')}</h2><label>${L('Traditional name syllable','नाम का पारंपरिक अक्षर')}</label><div class="big">${all[pd]}</div><p>${L(`All four for ${K.nak.name}`,`${T(K.nak.name)} के चारों अक्षर`)}: ${all.join(', ')}. ${L('Spellings vary between Panchangs.','पंचांग के अनुसार अक्षर थोड़े अलग हो सकते हैं।')}</p><p><b>${L('Paya','पाया')}:</b> ${paya(payaHouse())} ${L('by Moon house','(चंद्र भाव से)')}, ${paya(payaNak())} ${L('by Nakshatra','(नक्षत्र से)')}. ${L('Traditions use one method or the other.','परंपरा के अनुसार कोई एक विधि मानी जाती है।')}</p><p><b>${L('Gand Mool','गंड मूल')}:</b> ${K.gand?L(`Yes, the Moon is in ${K.nak.name}. Families traditionally arrange a Shanti puja; your astrologer can advise.`,`हाँ, चंद्र ${T(K.nak.name)} में है। परंपरा में शांति पूजा कराई जाती है; अपने ज्योतिषी से पूछें।`):L('No.','नहीं।')}</p><p>${first()}${L('.','।')}</p>`;
+  predict();calendar();sadeSati();showMatch();showPanchak();
+  $('out').hidden=false;
+}
+function make(){
+  const C=$('country').value, st=$('state').value, c=C==='x'?null:towns[$('place').value];
+  if(C!=='x'&&!c){$('err').textContent='Please choose the town of birth.';return;}
+  const d=$('date').value,t=$('time').value, num=id=>$(id).value===''?NaN:+$(id).value;
+  const [y,mo,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);
+  const lat=c?c[1]:num('lat'),lon=c?c[2]:num('lon'),zone=c?c[3]:num('tz')*60;
+  if(!d||!t||y<1900||y>2099||!(Math.abs(lat)<=66)||!(Math.abs(lon)<=180)||(!c&&!(zone>=-720&&zone<=840))){$('err').textContent='Please fill in date (1900–2099), time and a valid place.';return;}
+  if(!window.Astronomy){$('err').textContent='The astronomy library did not load. Check your connection and reload.';return;}
+  $('err').textContent='';
+  K=Kundli.compute({y,mo,d:dd,h,mi,lat,lon,zone});
+  info={time:t,name:$('name').value.trim(),when:`${fd(K.utc)}, ${t}`,place:c?[...new Set([c[0],st,COUNTRIES.find(k=>k[0]===C)[1]])].join(', '):`${lat}, ${lon}`};
+  draw();
+}
+$('form').onsubmit=e=>{e.preventDefault();make();if(K&&!$('err').textContent)$(matchMedia('(min-width:900px)').matches?'tabs':'menubar').scrollIntoView({behavior:'smooth'});};
+$('newborn').onclick=()=>{baby=!baby;$('newborn').setAttribute('aria-pressed',baby);draw();};
+for(const s of['north','south'])$(s).onclick=()=>{style=s;$('north').setAttribute('aria-pressed',s==='north');$('south').setAttribute('aria-pressed',s==='south');draw();};
+// jsPDF cannot shape Indian scripts, so those pages are drawn by the browser on a canvas
+function canvasDoc(){
+  const k=8, cv=document.createElement('canvas'); cv.width=210*k; cv.height=297*k;
+  const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height);
+  return{cv,
+    setFontSize(pt){c.font=`${pt*0.3528*k}px "Tiro Devanagari Hindi","Noto Sans Devanagari",sans-serif`;},
+    text(s,x,y,o={}){c.fillStyle='#000';c.textAlign=o.align||'left';c.fillText(s,x*k,y*k);},
+    setDrawColor(r,g,b){c.strokeStyle=`rgb(${r},${g},${b})`;c.lineWidth=0.25*k;},
+    line(x1,y1,x2,y2){c.beginPath();c.moveTo(x1*k,y1*k);c.lineTo(x2*k,y2*k);c.stroke();}};
+}
+async function makePdf(){
+  const latin=/^[\x20-\xff]*$/.test(info.name+info.place);
+  if(!hi()&&latin) {const d=buildPdf(new jspdf.jsPDF({unit:'mm',format:'a4'}),true);reportPages(d);return d;}
+  try{await document.fonts.load('32px "Tiro Devanagari Hindi"','कुंडली');}catch(e){}
+  const page=buildPdf(canvasDoc(),false), doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
+  doc.addImage(page.cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+  reportPages(doc);
+  return doc;
+}
+function buildPdf(doc,plain){
+  const ascii=s=>plain?String(s).replace(/′/g,"'").replace(/[^\x20-\xff]/g,'-'):String(s);
+  const tx=(s,x,y,size=9,o={})=>{doc.setFontSize(size);doc.text(ascii(s),x,y,o);};
+  tx(info.name||L('Janam Kundli','जन्म कुंडली'),14,16,18);tx(`${info.when}  |  ${info.place}  |  UTC${K.off>=0?'+':''}${+(K.off/60).toFixed(2)}  |  ${L('Lahiri','लाहिरी')} ${dms(K.aya)}`,14,22);
+  let y=29;
+  if(baby){tx(`${L('Name syllable','नाम अक्षर')}: ${hi()?LET_HI[K.nak.i][K.nak.pada-1]:K.letter}     ${L('Gand Mool','गंड मूल')}: ${K.gand?L('Yes','हाँ'):L('No','नहीं')}`,14,y,13);y+=6;}
+  facts().forEach((f,i)=>tx(`${f[0]}: ${f[1]}`,14+(i%2)*92,y+Math.floor(i/2)*4.6));
+  y+=36;
+  [false,true].forEach((d9,i)=>{const ox=14+i*94,s=88/360,c=chart(d9);tx(d9?L('Navamsa (D9)','नवांश (D9)'):L('Lagna (D1)','लग्न कुंडली (D1)'),ox,y,11);
+    doc.setDrawColor(179,38,30);c.L.forEach(l=>doc.line(ox+l[0]*s,y+3+l[1]*s,ox+l[2]*s,y+3+l[3]*s));
+    c.T.forEach(t=>tx(t[0],ox+t[1]*s,y+4+t[2]*s,t[3]?7:8.5,{align:'center'}));});
+  y+=101;
+  const X=[14,48,96,121,178];
+  [['Graha','Rashi','Degree','Nakshatra, Pada','House'].map(T),...rows()].forEach((r,i)=>r.forEach((c,j)=>tx(c,X[j],y+i*4.6)));
+  y+=57;tx(first(),14,y,11);
+  K.dasha.list.forEach((m,i)=>tx(`${T(m.lord)}: ${fd(m.start)} ${L('to','से')} ${fd(m.end)}`,14+(i%2)*92,y+6+Math.floor(i/2)*4.6));
+  if(K.warn.length)tx(L('Check birth time: ','जन्म समय जाँचें: ')+K.warn.map(T).join(' '),14,289,7);
+  return doc;
+}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-hi]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=l==='hi'?e.dataset.hi:e.dataset.en;});
+  $('en').setAttribute('aria-pressed',l==='en');$('hi').setAttribute('aria-pressed',l==='hi');
+  try{localStorage.setItem('lang',l)}catch(e){}
+  if(K){info.when=`${fd(K.utc)}, ${info.time}`;draw();}
+}
+$('en').onclick=()=>setLang('en');$('hi').onclick=()=>setLang('hi');
+try{if(localStorage.getItem('lang')==='hi')setLang('hi')}catch(e){}
+// cover corners (floral pieces, coloured by CSS) and the open button
+(()=>{
+  for(const pos of['tl','tr','bl','br']){const c=document.createElement('span');c.className='corner '+pos;c.setAttribute('aria-hidden','true');$('head').append(c);}
+  $('open').onclick=()=>($('form').hidden?$('slip'):$('form')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+})();
+let saver=null,canSave=false;
+window.claude?.use?.('downloads').then(dl=>{if(!dl||!window.jspdf)return;saver=dl;canSave=true;$('pdf').hidden=false;if(K)showMatch();
+  $('pdf').onclick=async()=>{try{await dl.save({filename:'Janam Kundli.pdf',data:(await makePdf()).output('blob')});}catch(e){$('err').textContent='The PDF was not saved.';}};});
+</script><script>const NAME_LETTERS=Kundli.LETTERS;</script>
+<script src="rashi.js"></script>
+<script src="match-ui.js"></script>
+<script src="life.js"></script>
+<script src="more.js"></script>
+<script src="ask.js"></script>
+<script src="extras.js"></script>
+<script src="ui.js"></script>
+</body></html>
