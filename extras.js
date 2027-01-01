@@ -102,9 +102,10 @@ function panchang(){
 // ---------- Rashifal ----------
 const MOON=[['A happy day. Start your important work.','आज मन खुश रहेगा। ज़रूरी काम शुरू करें।'],['Spend carefully and speak calmly at home.','आज खर्च सोचकर करें और घर में शांति से बोलें।'],['Work hard today. It will pay off.','आज मेहनत करें। फल मिलेगा।'],['Keep peace at home and avoid arguments.','घर में शांति रखें और बहस से बचें।'],['Think before you act today.','आज सोचकर काम करें।'],['A good day to finish pending work.','रुके हुए काम निपटाने का अच्छा दिन है।'],['A good day for meeting people and working together.','लोगों से मिलने और साथ काम करने का अच्छा दिन है।'],['Go slow today. Leave big decisions for another day.','आज धीरे चलें। बड़े फ़ैसले किसी और दिन करें।'],['A mixed day. Ask an elder for advice.','मिला-जुला दिन है। किसी बड़े से सलाह लें।'],['Your work will be noticed today.','आज आपके काम पर ध्यान जाएगा।'],['Friends will help, and you may gain something.','दोस्त साथ देंगे और कुछ लाभ हो सकता है।'],['Take rest and spend carefully.','आराम करें और खर्च सोचकर करें।']];
 const SUNM=[['People will notice you this month. Stay calm.','इस महीने लोगों का ध्यान आप पर रहेगा। शांत रहें।'],['Save some money and talk things over with family.','थोड़ा पैसा बचाएँ और परिवार से बात करें।'],['A strong month. Take the first step.','अच्छा महीना है। पहला कदम उठाएँ।'],['Give more time to home.','घर को ज़्यादा समय दें।'],['Study and plan. Keep your ego aside.','पढ़ें, योजना बनाएँ और अहंकार दूर रखें।'],['A good time to deal with problems.','रुकावटें दूर करने का अच्छा समय है।'],['Be patient with your partner.','साथी के साथ धैर्य रखें।'],['Be careful and keep your papers in order.','सावधान रहें और कागज़ ठीक रखें।'],['Ask someone you trust before a big step.','बड़े कदम से पहले किसी भरोसेमंद से पूछें।'],['Your work moves faster.','काम में तेज़ी आएगी।'],['Good for gains and new friends.','लाभ और नए दोस्तों के लिए अच्छा समय।'],['Spend carefully and sleep well.','खर्च सोचकर करें और पूरी नींद लें।']];
-let rs=null, period='day';
+let rs=null, rsFor=null, period='day';
 function rashifal(){
-  if(rs===null) rs=K?K.moonSign:0;
+  // follow the chart on screen until another sign is tapped
+  if(rs===null||(K&&rsFor!==K)){rs=K?K.moonSign:0;rsFor=K||null;}
   const now=new Date(), noon=i=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,12), from=l=>(Math.floor(l/30)-rs+12)%12;
   const P=Kundli.positions(noon(0).getTime()), tx=a=>L(a[0],a[1]), date=d=>d.toLocaleDateString(L('en-GB','hi-IN'),{weekday:'short',day:'numeric',month:'short'});
   let body;

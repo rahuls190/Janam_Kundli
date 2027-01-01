@@ -71,11 +71,12 @@ function simpleView(){
   const list=names.length?names:NAMES[gender].filter(x=>x[0].toLowerCase()===starts[0]);
   const text=shareText();
   $('simple').innerHTML=`<div class="tiles">${summaryBlocks().map(b=>`<section class="tile"><h3>${b[0]}</h3><ul>${b[1].map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}</div>`
-    +`<div class="row"><a class="share" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${L('Share on WhatsApp','व्हाट्सऐप पर भेजें')}</a><button type="button" id="copy">${L('Copy summary','सारांश कॉपी करें')}</button></div><textarea id="copybox" rows="6" hidden readonly></textarea>`
+    +`<div class="row"><a class="share" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${L('Share on WhatsApp','व्हाट्सऐप पर भेजें')}</a><button type="button" id="copy">${L('Copy summary','सारांश कॉपी करें')}</button></div><textarea id="copybox" rows="6" hidden readonly></textarea><div class="row"><button type="button" id="pdf2">${L('Download PDF','PDF डाउनलोड')}</button></div><p class="sub" id="pdfmsg2" role="status"></p>`
     +`<details><summary><b>${L('Baby names for this chart','इस कुंडली के लिए नाम')}</b></summary><p>${L('Name sound','नाम अक्षर')}: <b>${hi()?LET_HI[K.nak.i][K.nak.pada-1]:K.letter}</b></p><div class="row"><button type="button" data-g="boy" aria-pressed="${gender==='boy'}">${L('Boy','लड़का')}</button><button type="button" data-g="girl" aria-pressed="${gender==='girl'}">${L('Girl','लड़की')}</button></div><p>${list.join(', ')||L('No name in our small list. Ask family for names with this sound.','हमारी छोटी सूची में नाम नहीं है। इस अक्षर से नाम परिवार से पूछें।')}</p></details>`
     +`<details${card2!==null?' open':''}><summary><b>${L('Tarot card (for fun)','टैरो कार्ड (मनोरंजन)')}</b></summary><div class="row"><button type="button" id="draw1">${L('Draw a card','कार्ड निकालें')}</button></div>${card2===null?'':`<p><b>${TAROT[card2][0]}</b><br>${L(TAROT[card2][1],TAROT[card2][2])}</p>`}</details>`
     +`<p class="sub">${L('This is based on tradition. Your own effort matters most.','यह परंपरा पर आधारित है। सबसे ज़्यादा आपकी मेहनत मायने रखती है।')}</p>`;
   for(const b of $('simple').querySelectorAll('[data-g]')) b.onclick=()=>{gender=b.dataset.g;simpleView();$('simple').querySelector('details').open=true;};
+  $('pdf2').onclick=()=>savePdf('pdfmsg2',makePdf,'Janam Kundli.pdf');
   $('draw1').onclick=()=>{card2=Math.floor(Math.random()*TAROT.length);simpleView();};
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('copy').textContent=L('Copied','कॉपी हो गया');}catch(e){const t=$('copybox');t.hidden=false;t.value=text;t.select();}};
 }
@@ -173,7 +174,7 @@ function reportPages(doc){
     for(const w of s.split(' ')){if(row&&c.measureText(row+' '+w).width>W-2*M){out();row=w;}else row=row?row+' '+w:w;} out();};
   fresh();
   line(L('Your Kundli in simple words','आपकी कुंडली आसान शब्दों में'),16,true);
-  for(const b of summaryBlocks()){y+=20;line(b[0],12,true);b[1].forEach(s=>line(s.replace(/<[^>]+>/g,' '),10));}
+  for(const b of summaryBlocks()){y+=20;line(b[0],12,true);b[1].forEach(s=>line(s.replace(/<small[^>]*>(.*?)<\/small>/g,' ($1)').replace(/<[^>]+>/g,' '),10));}
   y+=40;line(L('Life events: favourable times','जीवन घटनाएँ: अनुकूल समय'),16,true);
   lifeLines.forEach(s=>line(s,10));
   y+=20;line(L('Traditional guidance, not a certainty.','परंपरागत मार्गदर्शन है, निश्चित भविष्य नहीं।'),9);

@@ -103,6 +103,7 @@ body.made #head h1{font-size:21px}body.made #wheel{width:42px}body.made #lang bu
 #slip dt{display:block;font-size:12px}#slip dd{display:flex;align-items:center;min-height:28px}
 #slip .row{width:100%}#slip .row button{flex:1}
 }
+@media(max-width:520px){#planets{font-size:12px}#planets td,#planets th{padding:6px 3px;overflow-wrap:anywhere}}
 @media(max-width:359px){body.made #wheel{display:none}}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;max-width:100%}
 input::-webkit-date-and-time-value{text-align:left}
@@ -145,7 +146,7 @@ html,body{overflow-x:clip;max-width:100%}input,select,textarea{font-size:16px}in
 <div class="card warn" id="warn" hidden></div>
 <div class="card" id="baby" hidden></div>
 <div class="card"><h2 id="who"></h2><div class="grid" id="facts"></div>
-<div class="row"><button type="button" id="north" aria-pressed="true" data-hi="उत्तर भारतीय">North Indian</button><button type="button" id="south" aria-pressed="false" data-hi="दक्षिण भारतीय">South Indian</button><button type="button" id="pdf" hidden data-hi="PDF डाउनलोड">Download PDF</button></div></div>
+<div class="row"><button type="button" id="north" aria-pressed="true" data-hi="उत्तर भारतीय">North Indian</button><button type="button" id="south" aria-pressed="false" data-hi="दक्षिण भारतीय">South Indian</button><button type="button" id="pdf" hidden data-hi="PDF डाउनलोड">Download PDF</button></div><p class="sub" id="pdfmsg" role="status"></p></div>
 <div class="grid"><div class="card"><h2 data-hi="लग्न कुंडली (D1)">Lagna chart (D1)</h2><div id="d1"></div></div><div class="card"><h2 data-hi="नवांश (D9)">Navamsa (D9)</h2><div id="d9"></div></div></div>
 <div class="card scroll"><h2 data-hi="ग्रह स्थिति">Planets</h2><table id="planets"></table></div>
 <div class="card"><h2 data-hi="फलादेश">Predictions</h2><div id="pred"></div></div>
@@ -170,7 +171,7 @@ let towns=[],states={};const cache={};
 $('country').innerHTML=COUNTRIES.map(c=>opt(c[0],c[1])).join('')+opt('x','Other (enter coordinates)');
 function fillTowns(){
   towns=states[$('state').value]||[];
-  $('place').innerHTML=(towns.length>1?opt('','Choose town'):'')+towns.map((c,i)=>opt(i,c[0])).join('');
+  $('place').innerHTML=(towns.length>1?opt('',L('Choose town','शहर चुनें')):'')+towns.map((c,i)=>opt(i,c[0])).join('');
 }
 async function fillStates(){
   const C=$('country').value; states={}; towns=[]; $('custom').hidden=C!=='x';
@@ -184,7 +185,7 @@ async function fillStates(){
       cache[L]=cache[L]||await (await fetch(`w/${L}.json`)).json();
       const d=cache[L][C]; for(const k in d.s)states[k]=d.s[k].map(t=>[t[0],t[1],t[2],d.z[t[3]]]);
     }
-  }catch(e){$('err').textContent='The place list did not load. Choose "Other" or reload.';return;}
+  }catch(e){$('err').textContent=L('The place list did not load. Choose "Other" or reload.','शहरों की सूची लोड नहीं हुई। "Other" चुनें या पेज दोबारा खोलें।');return;}
   if($('country').value!==C)return;
   $('err').textContent='';
   $('state').innerHTML=Object.keys(states).map(n=>opt(n,n)).join(''); fillTowns();
@@ -306,12 +307,12 @@ function draw(){
 }
 function make(){
   const C=$('country').value, st=$('state').value, c=C==='x'?null:towns[$('place').value];
-  if(C!=='x'&&!c){$('err').textContent='Please choose the town of birth.';return;}
+  if(C!=='x'&&!c){$('err').textContent=L('Please choose the town of birth.','जन्म का शहर चुनें।');return;}
   const d=$('date').value,t=$('time').value, num=id=>$(id).value===''?NaN:+$(id).value;
   const [y,mo,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);
   const lat=c?c[1]:num('lat'),lon=c?c[2]:num('lon'),zone=c?c[3]:num('tz')*60;
-  if(!d||!t||y<1900||y>2099||!(Math.abs(lat)<=66)||!(Math.abs(lon)<=180)||(!c&&!(zone>=-720&&zone<=840))){$('err').textContent='Please fill in date (1900–2099), time and a valid place.';return;}
-  if(!window.Astronomy){$('err').textContent='The astronomy library did not load. Check your connection and reload.';return;}
+  if(!d||!t||y<1900||y>2099||!(Math.abs(lat)<=66)||!(Math.abs(lon)<=180)||(!c&&!(zone>=-720&&zone<=840))){$('err').textContent=L('Please fill in date (1900–2099), time and a valid place.','तारीख (1900–2099), समय और सही स्थान भरें।');return;}
+  if(!window.Astronomy){$('err').textContent=L('The astronomy library did not load. Check your connection and reload.','गणना की फ़ाइल लोड नहीं हुई। इंटरनेट जाँचकर पेज दोबारा खोलें।');return;}
   $('err').textContent='';
   K=Kundli.compute({y,mo,d:dd,h,mi,lat,lon,zone});
   info={time:t,name:$('name').value.trim(),when:`${fd(K.utc)}, ${t}`,place:c?[...new Set([c[0],st,COUNTRIES.find(k=>k[0]===C)[1]])].join(', '):`${lat}, ${lon}`};
@@ -361,6 +362,8 @@ function buildPdf(doc,plain){
 function setLang(l){
   lang=l;document.documentElement.lang=l;
   document.querySelectorAll('[data-hi]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=l==='hi'?e.dataset.hi:e.dataset.en;});
+  $('find').placeholder=L('Type 2 letters','2 अक्षर लिखें');
+  const ask=$('place').options[0];if(ask&&ask.value===''&&towns.length>1)ask.textContent=L('Choose town','शहर चुनें');
   $('en').setAttribute('aria-pressed',l==='en');$('hi').setAttribute('aria-pressed',l==='hi');
   try{localStorage.setItem('lang',l)}catch(e){}
   if(K){info.when=`${fd(K.utc)}, ${info.time}`;draw();}
@@ -372,9 +375,24 @@ try{if(localStorage.getItem('lang')==='hi')setLang('hi')}catch(e){}
   for(const pos of['tl','tr','bl','br']){const c=document.createElement('span');c.className='corner '+pos;c.setAttribute('aria-hidden','true');$('head').append(c);}
   $('open').onclick=()=>($('form').hidden?$('slip'):$('form')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 })();
-let saver=null,canSave=false;
-window.claude?.use?.('downloads').then(dl=>{if(!dl||!window.jspdf)return;saver=dl;canSave=true;$('pdf').hidden=false;if(K)showMatch();
-  $('pdf').onclick=async()=>{try{await dl.save({filename:'Janam Kundli.pdf',data:(await makePdf()).output('blob')});}catch(e){$('err').textContent='The PDF was not saved.';}};});
+let saver=null,canSave=false,dlState='wait';
+const NOSAVE=()=>L('This app view cannot save files. Open this page in Safari or Chrome at claude.ai and try again.','इस ऐप में फ़ाइल सेव नहीं हो सकती। यह पेज Safari या Chrome में claude.ai पर खोलकर दोबारा कोशिश करें।');
+async function savePdf(msgId,make,filename){
+  const say=t=>{const e=$(msgId);if(e)e.textContent=t;};
+  if(!K){say(L('Make the Kundli first.','पहले कुंडली बनाएँ।'));return;}
+  if(!saver){say(dlState==='wait'?L('Still loading. Wait a few seconds and tap again.','लोड हो रहा है। कुछ सेकंड बाद दोबारा दबाएँ।'):NOSAVE());return;}
+  say(L('Preparing the PDF…','PDF बन रही है…'));
+  let step='make';
+  try{const data=(await make()).output('blob');step='save';await saver.save({filename,data});say(L('PDF ready.','PDF तैयार है।'));}
+  catch(e){const c=e?.code||e?.name||'error';
+    if(c==='declined')say(L('Saving was cancelled. Tap the button to try again.','सेव रद्द हुआ। दोबारा बटन दबाएँ।'));
+    else if(c==='rate_limited')say(L('A save is already open. Wait a moment and tap again.','थोड़ा रुककर दोबारा दबाएँ।'));
+    else if(c==='host_unavailable'||c==='unavailable')say(`${NOSAVE()} (${c})`);
+    else say(`${L('The PDF was not saved.','PDF सेव नहीं हुई।')} (${step}: ${c})`);}
+}
+$('pdf').hidden=false;
+$('pdf').onclick=()=>savePdf('pdfmsg',makePdf,'Janam Kundli.pdf');
+(window.claude?.use?.('downloads')??Promise.resolve(null)).then(dl=>{if(!dl||!window.jspdf){dlState='none';return;}saver=dl;dlState='ok';canSave=true;if(K)showMatch();});
 </script><script>const NAME_LETTERS=Kundli.LETTERS;</script>
 <script src="rashi.js"></script>
 <script src="match-ui.js"></script>
@@ -383,4 +401,5 @@ window.claude?.use?.('downloads').then(dl=>{if(!dl||!window.jspdf)return;saver=d
 <script src="ask.js"></script>
 <script src="extras.js"></script>
 <script src="ui.js"></script>
+<script src="patrika.js"></script>
 </body></html>
