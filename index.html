@@ -392,7 +392,9 @@ async function savePdf(msgId,make,filename,needsChart=true){
 }
 $('pdf').hidden=false;
 $('pdf').onclick=()=>savePdf('pdfmsg',makePdf,'Janam Kundli.pdf');
-(window.claude?.use?.('downloads')??Promise.resolve(null)).then(dl=>{if(!dl||!window.jspdf){dlState='none';return;}saver=dl;dlState='ok';canSave=true;if(K)showMatch();});
+// outside Claude (GitHub Pages or any web host) the browser saves the file itself
+const webSaver={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}};
+(window.claude?.use?.('downloads')??Promise.resolve(window.claude?null:webSaver)).then(dl=>{if(!dl||!window.jspdf){dlState='none';return;}saver=dl;dlState='ok';canSave=true;if(K)showMatch();});
 </script><script>const NAME_LETTERS=Kundli.LETTERS;</script>
 <script src="rashi.js"></script>
 <script src="match-ui.js"></script>
