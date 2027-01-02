@@ -4,7 +4,7 @@ const SL=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupite
 const OWN={Mars:[0,7,9],Mercury:[2,5],Jupiter:[8,11,3],Venus:[1,6,11],Saturn:[9,10,6]};
 const card=(id,title,hin)=>`<div class="card" id="${id}c"><h2 data-hi="${hin}">${title}</h2><div id="${id}"></div></div>`;
 const out=$('out'), matchcard=$('matchcard');
-const tabs=[['simple','Simple','आसान'],['ask','Ask','पूछें'],['kundli','Kundli','कुंडली'],['life','Life Events','जीवन घटनाएँ'],['dosha','Dosha & Yoga','दोष व योग'],['pred','Predictions','फलादेश'],['match','Matching','मिलान'],['panch','Panchang','पंचांग'],['rashi','Rashifal','राशिफल'],['dates','Good Dates','शुभ तारीख'],['fest','Festivals','त्योहार']];
+const tabs=[['simple','Simple','आसान'],['ask','Ask','पूछें'],['kundli','Kundli','कुंडली'],['life','Life Events','जीवन घटनाएँ'],['dosha','Dosha & Yoga','दोष व योग'],['pred','Predictions','फलादेश'],['match','Matching','मिलान'],['panch','Panchang','पंचांग'],['rashi','Rashifal','राशिफल'],['dates','Good Dates','शुभ तारीख'],['baby','Baby','शिशु'],['fest','Festivals','त्योहार']];
 // sort the existing cards into tabs
 const of=id=>$(id).closest('.card');
 for(const e of out.children) e.dataset.tab='kundli';
@@ -12,8 +12,8 @@ for(const id of['pred','cal','sade','panchak','dasha']) of(id).dataset.tab='pred
 out.insertAdjacentHTML('afterbegin',card('dosha','Dosha check','दोष जाँच')+card('yoga','Yogas','योग')+card('houses','The 12 houses','बारह भाव'));
 for(const id of['dosha','yoga','houses']) $(id+'c').dataset.tab='dosha';
 out.insertAdjacentHTML('afterbegin',card('life','Life events','जीवन की मुख्य घटनाएँ'));$('lifec').dataset.tab='life';
-out.insertAdjacentHTML('afterend',card('panch','Panchang','पंचांग')+card('rashi','Rashifal','राशिफल')+card('dates','Good date finder','शुभ मुहूर्त')+card('fest','Festivals and fasting days','त्योहार और व्रत')+card('ask','Ask about your Kundli','अपनी कुंडली से पूछें')+card('palm','Palm reading','हस्तरेखा'));$('askc').dataset.tab='ask';$('palmc').dataset.tab='palm';
-out.insertAdjacentHTML('afterbegin',card('simple','Your Kundli in simple words','आपकी कुंडली आसान शब्दों में'));$('simplec').dataset.tab='simple';$('datesc').dataset.tab='dates';$('festc').dataset.tab='fest';
+out.insertAdjacentHTML('afterend',card('panch','Panchang','पंचांग')+card('rashi','Rashifal','राशिफल')+card('dates','Good date finder','शुभ मुहूर्त')+card('fest','Festivals and fasting days','त्योहार और व्रत')+card('babyrep','Baby report: 2 and 3 January 2027','शिशु रिपोर्ट: 2 और 3 जनवरी 2027')+card('ask','Ask about your Kundli','अपनी कुंडली से पूछें')+card('palm','Palm reading','हस्तरेखा'));$('askc').dataset.tab='ask';$('palmc').dataset.tab='palm';
+out.insertAdjacentHTML('afterbegin',card('simple','Your Kundli in simple words','आपकी कुंडली आसान शब्दों में'));$('simplec').dataset.tab='simple';$('datesc').dataset.tab='dates';$('festc').dataset.tab='fest';$('babyrepc').dataset.tab='baby';
 matchcard.dataset.tab='match';$('panchc').dataset.tab='panch';$('rashic').dataset.tab='rashi';
 $('form').insertAdjacentHTML('afterbegin','<div id="profiles" class="row" style="margin:0 0 12px"></div>');
 $('form').querySelector('button.main').parentNode.insertAdjacentHTML('beforeend','<button type="button" id="save" data-hi="प्रोफ़ाइल सेव करें">Save profile</button>');

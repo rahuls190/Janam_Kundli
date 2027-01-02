@@ -377,9 +377,9 @@ try{if(localStorage.getItem('lang')==='hi')setLang('hi')}catch(e){}
 })();
 let saver=null,canSave=false,dlState='wait';
 const NOSAVE=()=>L('This app view cannot save files. Open this page in Safari or Chrome at claude.ai and try again.','इस ऐप में फ़ाइल सेव नहीं हो सकती। यह पेज Safari या Chrome में claude.ai पर खोलकर दोबारा कोशिश करें।');
-async function savePdf(msgId,make,filename){
+async function savePdf(msgId,make,filename,needsChart=true){
   const say=t=>{const e=$(msgId);if(e)e.textContent=t;};
-  if(!K){say(L('Make the Kundli first.','पहले कुंडली बनाएँ।'));return;}
+  if(needsChart&&!K){say(L('Make the Kundli first.','पहले कुंडली बनाएँ।'));return;}
   if(!saver){say(dlState==='wait'?L('Still loading. Wait a few seconds and tap again.','लोड हो रहा है। कुछ सेकंड बाद दोबारा दबाएँ।'):NOSAVE());return;}
   say(L('Preparing the PDF…','PDF बन रही है…'));
   let step='make';
@@ -400,6 +400,7 @@ $('pdf').onclick=()=>savePdf('pdfmsg',makePdf,'Janam Kundli.pdf');
 <script src="more.js"></script>
 <script src="ask.js"></script>
 <script src="extras.js"></script>
+<script src="baby.js"></script>
 <script src="ui.js"></script>
 <script src="patrika.js"></script>
 </body></html>

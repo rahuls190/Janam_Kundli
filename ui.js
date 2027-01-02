@@ -17,7 +17,7 @@ for(const[before,en,hin]of[['simple','Your chart','आपकी कुंडल�
   const h=document.createElement('span');h.className='group';h.textContent=en;h.dataset.hi=hin;
   nav.insertBefore(h,nav.querySelector(`[data-t="${before}"]`));
 }
-const order=['simple','kundli','pred','life','dosha','ask','match','panch','rashi','dates','fest'];
+const order=['simple','kundli','pred','life','dosha','ask','match','panch','rashi','dates','baby','fest'];
 const heads=[...nav.querySelectorAll('.group')], btn=t=>nav.querySelector(`[data-t="${t}"]`);
 nav.append(heads[0],...order.slice(0,5).map(btn),heads[1],...order.slice(5,7).map(btn),heads[2],...order.slice(7).map(btn));
 // showTab() loops over tab children; give headings no pressed state
